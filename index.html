@@ -3,129 +3,267 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Affiliate AI Bot</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#101827;color:white;font-family:Arial}
-header{padding:20px 0;border-bottom:1px solid #344256}
-h1,h2{color:#42e6a4}
-.card{background:#1c293b;padding:20px;border-radius:14px;margin-top:20px}
-input,select,textarea{width:100%;padding:13px;margin:8px 0;border-radius:8px;border:1px solid #46566c;background:#101827;color:white;font-size:15px}
-button{width:100%;padding:14px;background:#20bd83;color:#071b15;border:0;border-radius:8px;font-weight:bold;font-size:16px;margin-top:10px}
-.stat{font-size:25px;font-weight:bold;color:#42e6a4}
-.result{background:#101827;padding:15px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+body{margin:0;padding:18px;background:#0b1120;color:#f8fafc;font-family:Arial,sans-serif}
+header{padding:18px 0;border-bottom:1px solid #334155}
+h1{color:#42e6a4;font-size:26px;margin:5px 0}
+h2{color:#42e6a4;font-size:20px}
+p{line-height:1.5}
+.card{background:#1c293b;padding:18px;border-radius:14px;margin:18px 0}
+input,textarea,select{width:100%;padding:13px;margin:7px 0;background:#101827;color:white;border:1px solid #46566c;border-radius:8px;font-size:15px}
+textarea{min-height:110px}
+button{padding:13px;background:#20bd83;color:#071b15;border:0;border-radius:8px;font-weight:bold;font-size:15px;cursor:pointer}
+button.secondary{background:#334155;color:white}
+button.danger{background:#9f3434;color:white}
+.full{width:100%;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{font-size:27px;color:#42e6a4;font-weight:bold}
+.item{background:#101827;padding:13px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
+.platforms{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.platform{background:#101827;padding:10px;border-radius:8px;font-size:14px}
+.platform input{width:auto;margin-right:7px}
+.small{font-size:12px;color:#aab8ca}
+a{color:#42e6a4}
+.status{color:#fbbf24;font-size:13px}
+footer{text-align:center;color:#94a3b8;font-size:12px;margin:30px 0}
 </style>
 </head>
 <body>
 
 <header>
 <h1>🤖 AFFILIATE AI BOT</h1>
-<p>Ton assistant intelligent d'affiliation</p>
+<p>Ton assistant intelligent d'affiliation multi-réseaux</p>
 </header>
 
 <div class="card">
 <h2>📊 Tableau de bord</h2>
-<p>Produits enregistrés</p>
-<div class="stat" id="total">0</div>
-<p>Publicités créées</p>
-<div class="stat" id="campaigns">0</div>
+<div class="grid">
+<div>
+Produits enregistrés
+<div class="stat" id="productCount">0</div>
+</div>
+<div>
+Publicités préparées
+<div class="stat" id="adCount">0</div>
+</div>
+</div>
+<p class="small">Les statistiques de ventes réelles seront ajoutées après connexion aux plateformes.</p>
 </div>
 
 <div class="card">
 <h2>➕ Ajouter un produit</h2>
-<input id="product" placeholder="Nom du produit">
-<input id="link" placeholder="Lien affilié">
-<select id="platform">
-<option>Facebook</option>
-<option>Instagram</option>
-<option>TikTok</option>
-<option>Pinterest</option>
+<input id="productName" placeholder="Nom du produit">
+<input id="productPrice" type="number" placeholder="Prix en euros">
+<input id="productLink" type="url" placeholder="Lien affilié">
+<textarea id="productDescription" placeholder="Description du produit"></textarea>
+<button class="full" onclick="addProduct()">Enregistrer le produit</button>
+</div>
+
+<div class="card">
+<h2>📦 Mes produits</h2>
+<div id="products">
+<p class="small">Aucun produit enregistré.</p>
+</div>
+</div>
+
+<div class="card">
+<h2>📱 Réseaux sociaux</h2>
+<p class="small">Sélectionne les plateformes pour préparer une campagne commune.</p>
+<div class="platforms" id="platforms"></div>
+</div>
+
+<div class="card">
+<h2>✍️ Créer une publicité</h2>
+<select id="adProduct">
+<option value="">Choisir un produit</option>
 </select>
-<button onclick="addProduct()">Enregistrer le produit</button>
-<p id="message"></p>
+<textarea id="adMessage" placeholder="Message personnalisé ou angle promotionnel (facultatif)"></textarea>
+<button class="full" onclick="createAd()">Préparer la publicité</button>
 </div>
 
 <div class="card">
-<h2>🧠 Générateur publicitaire</h2>
-<input id="adproduct" placeholder="Nom du produit">
-<textarea id="description" placeholder="Décris les avantages du produit"></textarea>
-<input id="adlink" placeholder="Lien affilié">
-<button onclick="generateAd()">Générer une publicité</button>
-<div class="result" id="result">Ta publicité apparaîtra ici.</div>
-<button onclick="copyAd()">Copier la publicité</button>
+<h2>📢 Publicité préparée</h2>
+<div id="adResult">
+<p class="small">Tes publicités apparaîtront ici.</p>
+</div>
 </div>
 
 <div class="card">
-<h2>📦 Produits enregistrés</h2>
-<div id="products">Aucun produit enregistré.</div>
+<h2>🔐 Sécurité et automatisation</h2>
+<p>État du système : <span class="status">Mode préparation</span></p>
+<p class="small">Aucun mot de passe de réseau social n'est demandé. Les publications automatiques seront activées après configuration des API officielles et validation des autorisations.</p>
+<p class="small">Ne partage jamais tes clés API dans le code public GitHub.</p>
 </div>
+
+<footer>
+AFFILIATE AI BOT • Version 1.0<br>
+Gestion centralisée de l'affiliation
+</footer>
 
 <script>
-let products=[];
-let campaigns=0;
+const networkNames = [
+"Facebook","Instagram","TikTok","YouTube",
+"Pinterest","X","LinkedIn","Telegram","WhatsApp"
+];
 
-function escapeHTML(s){
-return String(s).replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",
-'"':"&quot;","'":"&#39;"
-}[c]));
+let products = JSON.parse(localStorage.getItem("affiliateProducts") || "[]");
+let ads = JSON.parse(localStorage.getItem("affiliateAds") || "[]");
+
+function save(){
+ localStorage.setItem("affiliateProducts",JSON.stringify(products));
+ localStorage.setItem("affiliateAds",JSON.stringify(ads));
+ render();
+}
+
+function render(){
+ document.getElementById("productCount").textContent=products.length;
+ document.getElementById("adCount").textContent=ads.length;
+
+ const list=document.getElementById("products");
+ list.innerHTML=products.length ? "" : '<p class="small">Aucun produit enregistré.</p>';
+
+ products.forEach((p,i)=>{
+ const div=document.createElement("div");
+ div.className="item";
+ const name=document.createElement("strong");
+ name.textContent=p.name;
+ const info=document.createElement("p");
+ info.textContent=(p.price ? p.price+" €" : "Prix non indiqué")+" — "+p.description;
+ const link=document.createElement("a");
+ link.href=p.link;
+ link.target="_blank";
+ link.rel="noopener noreferrer";
+ link.textContent="Voir le produit";
+ const del=document.createElement("button");
+ del.className="danger";
+ del.textContent="Supprimer";
+ del.onclick=()=>{products.splice(i,1);save();};
+ div.append(name,info,link,document.createElement("br"),del);
+ list.appendChild(div);
+ });
+
+ const select=document.getElementById("adProduct");
+ const old=select.value;
+ select.innerHTML='<option value="">Choisir un produit</option>';
+ products.forEach((p,i)=>{
+ const option=document.createElement("option");
+ option.value=i;
+ option.textContent=p.name;
+ select.appendChild(option);
+ });
+ if(old!=="" && products[Number(old)]) select.value=old;
+
+ const result=document.getElementById("adResult");
+ result.innerHTML=ads.length ? "" : '<p class="small">Tes publicités apparaîtront ici.</p>';
+ ads.forEach((ad,i)=>{
+ const div=document.createElement("div");
+ div.className="item";
+ const title=document.createElement("strong");
+ title.textContent=ad.name;
+ const content=document.createElement("p");
+ content.textContent=ad.text;
+ const target=document.createElement("p");
+ target.className="small";
+ target.textContent="Réseaux : "+ad.networks.join(", ");
+ const copy=document.createElement("button");
+ copy.textContent="Copier la publicité";
+ copy.onclick=()=>copyText(ad.text);
+ const del=document.createElement("button");
+ del.className="danger";
+ del.style.marginLeft="6px";
+ del.textContent="Supprimer";
+ del.onclick=()=>{ads.splice(i,1);save();};
+ div.append(title,content,target,copy,del);
+ result.appendChild(div);
+ });
 }
 
 function addProduct(){
-let name=document.getElementById("product").value.trim();
-let link=document.getElementById("link").value.trim();
-let platform=document.getElementById("platform").value;
+ const name=document.getElementById("productName").value.trim();
+ const link=document.getElementById("productLink").value.trim();
+ const price=document.getElementById("productPrice").value;
+ const description=document.getElementById("productDescription").value.trim();
 
-if(!name||!link){
-alert("Remplis le nom et le lien.");
-return;
+ if(!name || !link){
+ alert("Ajoute le nom et le lien du produit.");
+ return;
+ }
+ try{
+ const url=new URL(link);
+ if(url.protocol!=="https:") throw new Error();
+ }catch(e){
+ alert("Entre un lien HTTPS valide.");
+ return;
+ }
+
+ products.push({name,link,price,description});
+ document.getElementById("productName").value="";
+ document.getElementById("productPrice").value="";
+ document.getElementById("productLink").value="";
+ document.getElementById("productDescription").value="";
+ save();
+ alert("Produit enregistré !");
 }
 
-products.push({name,link,platform});
-document.getElementById("total").textContent=products.length;
-document.getElementById("message").textContent="Produit enregistré !";
+function createAd(){
+ const index=document.getElementById("adProduct").value;
+ if(index===""){
+ alert("Choisis un produit.");
+ return;
+ }
 
-document.getElementById("products").innerHTML=
-products.map((p,i)=>
-"<p>"+(i+1)+". "+escapeHTML(p.name)+" — "+escapeHTML(p.platform)+"</p>"
-).join("");
+ const p=products[Number(index)];
+ const message=document.getElementById("adMessage").value.trim();
+ const selected=[...document.querySelectorAll(".network:checked")].map(x=>x.value);
 
-document.getElementById("product").value="";
-document.getElementById("link").value="";
+ if(!selected.length){
+ alert("Sélectionne au moins un réseau.");
+ return;
+ }
+
+ const text=(message ? message+"\n\n" : "✨ Découvrez ce produit !\n\n")
+ +p.name+"\n"
+ +(p.price ? "Prix : "+p.price+" €\n" : "")
+ +p.link
+ +"\n\nLien affilié : je peux percevoir une commission si vous achetez via ce lien.";
+
+ ads.unshift({
+ name:p.name,
+ text:text,
+ networks:selected,
+ date:new Date().toISOString()
+ });
+
+ document.getElementById("adMessage").value="";
+ save();
+ alert("Publicité préparée pour "+selected.length+" réseau(x).");
 }
 
-function generateAd(){
-let name=document.getElementById("adproduct").value.trim();
-let description=document.getElementById("description").value.trim();
-let link=document.getElementById("adlink").value.trim();
-
-if(!name||!description||!link){
-alert("Remplis tous les champs.");
-return;
+async function copyText(text){
+ try{
+ await navigator.clipboard.writeText(text);
+ alert("Publicité copiée !");
+ }catch(e){
+ alert("Copie non disponible. Sélectionne le texte pour le copier.");
+ }
 }
 
-let ad="🔥 DÉCOUVRE "+name+" !\n\n"+
-description+"\n\n👉 Découvre le produit ici :\n"+
-link+"\n\n#BonPlan #Découverte #Affiliation\n\n"+
-"Ce lien est affilié : je peux percevoir une commission si tu effectues un achat.";
+const platformBox=document.getElementById("platforms");
+networkNames.forEach((name)=>{
+ const label=document.createElement("label");
+ label.className="platform";
+ const input=document.createElement("input");
+ input.type="checkbox";
+ input.className="network";
+ input.value=name;
+ label.append(input,document.createTextNode(name));
+ platformBox.appendChild(label);
+});
 
-document.getElementById("result").textContent=ad;
-campaigns++;
-document.getElementById("campaigns").textContent=campaigns;
-}
-
-function copyAd(){
-let text=document.getElementById("result").textContent;
-if(navigator.clipboard){
-navigator.clipboard.writeText(text)
-.then(()=>alert("Publicité copiée !"))
-.catch(()=>alert("Copie non disponible."));
-}else{
-alert("Sélectionne le texte pour le copier.");
-}
-}
+render();
 </script>
-
 </body>
 </html>
