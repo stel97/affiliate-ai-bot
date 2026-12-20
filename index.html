@@ -4,265 +4,224 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Affiliate AI Bot</title>
+<title>Affiliate AI Bot V2</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:18px;background:#0b1120;color:#f8fafc;font-family:Arial,sans-serif}
+body{margin:0;padding:16px;background:#0b1120;color:white;font-family:Arial}
 header{padding:18px 0;border-bottom:1px solid #334155}
-h1{color:#42e6a4;font-size:26px;margin:5px 0}
-h2{color:#42e6a4;font-size:20px}
-p{line-height:1.5}
-.card{background:#1c293b;padding:18px;border-radius:14px;margin:18px 0}
-input,textarea,select{width:100%;padding:13px;margin:7px 0;background:#101827;color:white;border:1px solid #46566c;border-radius:8px;font-size:15px}
-textarea{min-height:110px}
-button{padding:13px;background:#20bd83;color:#071b15;border:0;border-radius:8px;font-weight:bold;font-size:15px;cursor:pointer}
-button.secondary{background:#334155;color:white}
-button.danger{background:#9f3434;color:white}
-.full{width:100%;margin-top:8px}
+h1,h2{color:#42e6a4}
+.card{background:#1c293b;padding:17px;border-radius:13px;margin:17px 0}
+input,textarea,select{width:100%;padding:12px;margin:7px 0;background:#101827;color:white;border:1px solid #46566c;border-radius:8px;font-size:15px}
+button{padding:12px;background:#20bd83;color:#071b15;border:0;border-radius:8px;font-weight:bold;margin:5px 0;cursor:pointer}
+.full{width:100%}
+.secondary{background:#334155;color:white}
+.danger{background:#963b3b;color:white}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{font-size:27px;color:#42e6a4;font-weight:bold}
-.item{background:#101827;padding:13px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
-.platforms{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.platform{background:#101827;padding:10px;border-radius:8px;font-size:14px}
-.platform input{width:auto;margin-right:7px}
+.item{background:#101827;padding:13px;border-radius:9px;margin:9px 0;overflow-wrap:anywhere}
 .small{font-size:12px;color:#aab8ca}
+.badge{font-size:12px;color:#fbbf24}
+.platform{background:#101827;padding:12px;border-radius:9px;margin:10px 0}
 a{color:#42e6a4}
-.status{color:#fbbf24;font-size:13px}
-footer{text-align:center;color:#94a3b8;font-size:12px;margin:30px 0}
 </style>
 </head>
 <body>
 
 <header>
 <h1>🤖 AFFILIATE AI BOT</h1>
-<p>Ton assistant intelligent d'affiliation multi-réseaux</p>
+<p>Centre de commande multi-réseaux • V2</p>
 </header>
 
 <div class="card">
 <h2>📊 Tableau de bord</h2>
 <div class="grid">
-<div>
-Produits enregistrés
-<div class="stat" id="productCount">0</div>
+<div>Produits<div class="stat" id="pc">0</div></div>
+<div>Publicités<div class="stat" id="ac">0</div></div>
+<div>Comptes renseignés<div class="stat" id="cc">0</div></div>
+<div>Réseaux prévus<div class="stat">9</div></div>
 </div>
-<div>
-Publicités préparées
-<div class="stat" id="adCount">0</div>
-</div>
-</div>
-<p class="small">Les statistiques de ventes réelles seront ajoutées après connexion aux plateformes.</p>
+<p class="small">Les compteurs de ventes et de commissions seront activés après intégration des partenaires.</p>
 </div>
 
 <div class="card">
-<h2>➕ Ajouter un produit</h2>
-<input id="productName" placeholder="Nom du produit">
-<input id="productPrice" type="number" placeholder="Prix en euros">
-<input id="productLink" type="url" placeholder="Lien affilié">
-<textarea id="productDescription" placeholder="Description du produit"></textarea>
+<h2>🌐 Gestion des comptes sociaux</h2>
+<p class="small">Renseigne le nom d'utilisateur ou le nom de ta page pour chaque réseau. Cela n'autorise pas encore le robot à publier.</p>
+<div id="accounts"></div>
+<button class="full" onclick="saveAccounts()">💾 Enregistrer les comptes</button>
+<p id="accountMessage" class="small"></p>
+</div>
+
+<div class="card">
+<h2>➕ Ajouter un produit affilié</h2>
+<input id="name" placeholder="Nom du produit">
+<input id="price" type="number" placeholder="Prix en euros">
+<input id="link" type="url" placeholder="Lien affilié HTTPS">
+<textarea id="description" placeholder="Description du produit"></textarea>
 <button class="full" onclick="addProduct()">Enregistrer le produit</button>
 </div>
 
 <div class="card">
 <h2>📦 Mes produits</h2>
-<div id="products">
-<p class="small">Aucun produit enregistré.</p>
-</div>
+<div id="products"></div>
 </div>
 
 <div class="card">
-<h2>📱 Réseaux sociaux</h2>
-<p class="small">Sélectionne les plateformes pour préparer une campagne commune.</p>
-<div class="platforms" id="platforms"></div>
-</div>
-
-<div class="card">
-<h2>✍️ Créer une publicité</h2>
-<select id="adProduct">
+<h2>✍️ Préparer une campagne</h2>
+<select id="chosenProduct">
 <option value="">Choisir un produit</option>
 </select>
-<textarea id="adMessage" placeholder="Message personnalisé ou angle promotionnel (facultatif)"></textarea>
-<button class="full" onclick="createAd()">Préparer la publicité</button>
+<textarea id="message" placeholder="Message ou angle publicitaire (facultatif)"></textarea>
+<p class="small">Réseaux destinataires :</p>
+<div id="targets"></div>
+<button class="full" onclick="createCampaign()">Préparer la campagne</button>
 </div>
 
 <div class="card">
-<h2>📢 Publicité préparée</h2>
-<div id="adResult">
-<p class="small">Tes publicités apparaîtront ici.</p>
-</div>
+<h2>📢 Mes campagnes</h2>
+<div id="campaigns"></div>
 </div>
 
 <div class="card">
-<h2>🔐 Sécurité et automatisation</h2>
-<p>État du système : <span class="status">Mode préparation</span></p>
-<p class="small">Aucun mot de passe de réseau social n'est demandé. Les publications automatiques seront activées après configuration des API officielles et validation des autorisations.</p>
-<p class="small">Ne partage jamais tes clés API dans le code public GitHub.</p>
+<h2>🔐 Connexions et sécurité</h2>
+<p>Mode actuel : <span class="badge">Préparation uniquement</span></p>
+<p class="small">Aucun mot de passe social n'est enregistré ici. Les vraies connexions nécessiteront les API et autorisations officielles. Ne place jamais de clé secrète dans ce fichier public.</p>
+<p class="small">Les comptes renseignés sont conservés dans le navigateur de cet appareil. Ils ne sont pas encore connectés aux plateformes.</p>
 </div>
-
-<footer>
-AFFILIATE AI BOT • Version 1.0<br>
-Gestion centralisée de l'affiliation
-</footer>
 
 <script>
-const networkNames = [
-"Facebook","Instagram","TikTok","YouTube",
-"Pinterest","X","LinkedIn","Telegram","WhatsApp"
+const networks=[
+"Facebook","Instagram","TikTok","YouTube","Pinterest",
+"X","LinkedIn","Telegram","WhatsApp"
 ];
 
-let products = JSON.parse(localStorage.getItem("affiliateProducts") || "[]");
-let ads = JSON.parse(localStorage.getItem("affiliateAds") || "[]");
+let products=JSON.parse(localStorage.getItem("affiliateProducts")||"[]");
+let campaigns=JSON.parse(localStorage.getItem("affiliateAds")||"[]");
+let accounts=JSON.parse(localStorage.getItem("affiliateAccounts")||"{}");
 
 function save(){
- localStorage.setItem("affiliateProducts",JSON.stringify(products));
- localStorage.setItem("affiliateAds",JSON.stringify(ads));
- render();
+localStorage.setItem("affiliateProducts",JSON.stringify(products));
+localStorage.setItem("affiliateAds",JSON.stringify(campaigns));
+render();
 }
 
-function render(){
- document.getElementById("productCount").textContent=products.length;
- document.getElementById("adCount").textContent=ads.length;
+function saveAccounts(){
+networks.forEach(n=>{
+const el=document.getElementById("account_"+n);
+if(el) accounts[n]=el.value.trim();
+});
+localStorage.setItem("affiliateAccounts",JSON.stringify(accounts));
+document.getElementById("accountMessage").textContent="Comptes renseignés enregistrés sur cet appareil.";
+render();
+}
 
- const list=document.getElementById("products");
- list.innerHTML=products.length ? "" : '<p class="small">Aucun produit enregistré.</p>';
-
- products.forEach((p,i)=>{
- const div=document.createElement("div");
- div.className="item";
- const name=document.createElement("strong");
- name.textContent=p.name;
- const info=document.createElement("p");
- info.textContent=(p.price ? p.price+" €" : "Prix non indiqué")+" — "+p.description;
- const link=document.createElement("a");
- link.href=p.link;
- link.target="_blank";
- link.rel="noopener noreferrer";
- link.textContent="Voir le produit";
- const del=document.createElement("button");
- del.className="danger";
- del.textContent="Supprimer";
- del.onclick=()=>{products.splice(i,1);save();};
- div.append(name,info,link,document.createElement("br"),del);
- list.appendChild(div);
- });
-
- const select=document.getElementById("adProduct");
- const old=select.value;
- select.innerHTML='<option value="">Choisir un produit</option>';
- products.forEach((p,i)=>{
- const option=document.createElement("option");
- option.value=i;
- option.textContent=p.name;
- select.appendChild(option);
- });
- if(old!=="" && products[Number(old)]) select.value=old;
-
- const result=document.getElementById("adResult");
- result.innerHTML=ads.length ? "" : '<p class="small">Tes publicités apparaîtront ici.</p>';
- ads.forEach((ad,i)=>{
- const div=document.createElement("div");
- div.className="item";
- const title=document.createElement("strong");
- title.textContent=ad.name;
- const content=document.createElement("p");
- content.textContent=ad.text;
- const target=document.createElement("p");
- target.className="small";
- target.textContent="Réseaux : "+ad.networks.join(", ");
- const copy=document.createElement("button");
- copy.textContent="Copier la publicité";
- copy.onclick=()=>copyText(ad.text);
- const del=document.createElement("button");
- del.className="danger";
- del.style.marginLeft="6px";
- del.textContent="Supprimer";
- del.onclick=()=>{ads.splice(i,1);save();};
- div.append(title,content,target,copy,del);
- result.appendChild(div);
- });
+function renderAccounts(){
+const box=document.getElementById("accounts");
+box.innerHTML="";
+networks.forEach(n=>{
+const div=document.createElement("div");
+div.className="platform";
+const title=document.createElement("strong");
+title.textContent=n;
+const input=document.createElement("input");
+input.id="account_"+n;
+input.placeholder="Nom de compte ou de page";
+input.value=accounts[n]||"";
+const status=document.createElement("div");
+status.className="small";
+status.textContent=accounts[n]?"Nom de compte renseigné — non connecté":"À renseigner";
+div.append(title,input,status);
+box.appendChild(div);
+});
 }
 
 function addProduct(){
- const name=document.getElementById("productName").value.trim();
- const link=document.getElementById("productLink").value.trim();
- const price=document.getElementById("productPrice").value;
- const description=document.getElementById("productDescription").value.trim();
-
- if(!name || !link){
- alert("Ajoute le nom et le lien du produit.");
- return;
- }
- try{
- const url=new URL(link);
- if(url.protocol!=="https:") throw new Error();
- }catch(e){
- alert("Entre un lien HTTPS valide.");
- return;
- }
-
- products.push({name,link,price,description});
- document.getElementById("productName").value="";
- document.getElementById("productPrice").value="";
- document.getElementById("productLink").value="";
- document.getElementById("productDescription").value="";
- save();
- alert("Produit enregistré !");
+const name=document.getElementById("name").value.trim();
+const link=document.getElementById("link").value.trim();
+const price=document.getElementById("price").value;
+const description=document.getElementById("description").value.trim();
+if(!name||!link){alert("Indique le nom et le lien.");return;}
+try{if(new URL(link).protocol!=="https:")throw Error();}
+catch(e){alert("Utilise un lien HTTPS valide.");return;}
+products.push({name,link,price,description});
+["name","link","price","description"].forEach(id=>document.getElementById(id).value="");
+save();
+alert("Produit enregistré !");
 }
 
-function createAd(){
- const index=document.getElementById("adProduct").value;
- if(index===""){
- alert("Choisis un produit.");
- return;
- }
-
- const p=products[Number(index)];
- const message=document.getElementById("adMessage").value.trim();
- const selected=[...document.querySelectorAll(".network:checked")].map(x=>x.value);
-
- if(!selected.length){
- alert("Sélectionne au moins un réseau.");
- return;
- }
-
- const text=(message ? message+"\n\n" : "✨ Découvrez ce produit !\n\n")
- +p.name+"\n"
- +(p.price ? "Prix : "+p.price+" €\n" : "")
- +p.link
- +"\n\nLien affilié : je peux percevoir une commission si vous achetez via ce lien.";
-
- ads.unshift({
- name:p.name,
- text:text,
- networks:selected,
- date:new Date().toISOString()
- });
-
- document.getElementById("adMessage").value="";
- save();
- alert("Publicité préparée pour "+selected.length+" réseau(x).");
+function createCampaign(){
+const index=document.getElementById("chosenProduct").value;
+if(index===""){alert("Choisis un produit.");return;}
+const selected=[...document.querySelectorAll(".target:checked")].map(x=>x.value);
+if(!selected.length){alert("Choisis au moins un réseau.");return;}
+const p=products[Number(index)];
+const extra=document.getElementById("message").value.trim();
+const text=(extra?extra+"\n\n":"✨ Découvrez ce produit !\n\n")
++p.name+"\n"+(p.price?"Prix : "+p.price+" €\n":"")
++p.description+"\n"+p.link+
+"\n\nLien affilié : je peux percevoir une commission si vous achetez via ce lien.";
+campaigns.unshift({name:p.name,text,networks:selected,date:new Date().toISOString()});
+document.getElementById("message").value="";
+save();
+alert("Campagne préparée pour "+selected.length+" réseaux.");
 }
 
-async function copyText(text){
- try{
- await navigator.clipboard.writeText(text);
- alert("Publicité copiée !");
- }catch(e){
- alert("Copie non disponible. Sélectionne le texte pour le copier.");
- }
+function copyText(text){
+if(navigator.clipboard){
+navigator.clipboard.writeText(text).then(()=>alert("Texte copié !")).catch(()=>alert("Sélectionne le texte pour le copier."));
+}else{alert("Sélectionne le texte pour le copier.");}
 }
 
-const platformBox=document.getElementById("platforms");
-networkNames.forEach((name)=>{
- const label=document.createElement("label");
- label.className="platform";
- const input=document.createElement("input");
- input.type="checkbox";
- input.className="network";
- input.value=name;
- label.append(input,document.createTextNode(name));
- platformBox.appendChild(label);
+function render(){
+document.getElementById("pc").textContent=products.length;
+document.getElementById("ac").textContent=campaigns.length;
+document.getElementById("cc").textContent=networks.filter(n=>accounts[n]).length;
+
+const list=document.getElementById("products");
+list.innerHTML="";
+products.forEach((p,i)=>{
+const div=document.createElement("div");div.className="item";
+const title=document.createElement("strong");title.textContent=p.name;
+const info=document.createElement("p");info.textContent=(p.price?p.price+" €":"Prix non renseigné")+" — "+p.description;
+const a=document.createElement("a");a.href=p.link;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Voir le produit";
+const del=document.createElement("button");del.className="danger";del.textContent="Supprimer";
+del.onclick=()=>{products.splice(i,1);save();};
+div.append(title,info,a,document.createElement("br"),del);list.appendChild(div);
 });
 
+const select=document.getElementById("chosenProduct");
+const old=select.value;
+select.innerHTML='<option value="">Choisir un produit</option>';
+products.forEach((p,i)=>{
+const o=document.createElement("option");o.value=i;o.textContent=p.name;select.appendChild(o);
+});
+if(old!==""&&products[Number(old)])select.value=old;
+
+const target=document.getElementById("targets");
+target.innerHTML="";
+networks.forEach(n=>{
+const label=document.createElement("label");
+label.className="platform";
+const cb=document.createElement("input");
+cb.type="checkbox";cb.className="target";cb.value=n;cb.style.width="auto";
+label.append(cb,document.createTextNode(" "+n));
+target.appendChild(label);
+});
+
+const out=document.getElementById("campaigns");
+out.innerHTML="";
+campaigns.forEach((c,i)=>{
+const div=document.createElement("div");div.className="item";
+const title=document.createElement("strong");title.textContent=c.name;
+const text=document.createElement("p");text.textContent=c.text;
+const dest=document.createElement("p");dest.className="small";dest.textContent="Destinations : "+c.networks.join(", ");
+const copy=document.createElement("button");copy.textContent="Copier le texte";copy.onclick=()=>copyText(c.text);
+const del=document.createElement("button");del.className="danger";del.textContent="Supprimer";
+del.onclick=()=>{campaigns.splice(i,1);save();};
+div.append(title,text,dest,copy,del);out.appendChild(div);
+});
+}
+
+renderAccounts();
 render();
 </script>
 </body>
