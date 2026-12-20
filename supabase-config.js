@@ -1,6 +1,6 @@
 
 const SUPABASE_CONFIG = {
-  url: sb_publishable_4bmXpSSRPUrBTLTnvblldQ_-GIcYu-q,
+  url: https://ooqpojtuunxvcrmgrgpl.supabase.co/rest/v1/,
   publishableKey: sb_publishable_4bmXpSSRPUrBTLTnvblldQ_-GIcYu-q
 };
 
