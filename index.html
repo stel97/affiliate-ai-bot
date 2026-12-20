@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Affiliate AI Bot V9</title>
+<title>Affiliate AI Bot V9 corrigée</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <style>
@@ -19,8 +19,9 @@ textarea{min-height:100px;resize:vertical}
 button{padding:11px 14px;border:0;border-radius:8px;background:#3985f6;color:white;font-weight:bold;margin:4px;cursor:pointer}
 button.secondary{background:#475569}
 button.danger{background:#d94848}
+button:disabled{opacity:.5;cursor:wait}
 .hidden{display:none!important}
-nav{display:flex;gap:7px;overflow-x:auto;padding:10px 0;position:sticky;top:0;background:#101827;z-index:5;scrollbar-width:thin}
+nav{display:flex;gap:7px;overflow-x:auto;padding:10px 0;position:sticky;top:0;background:#101827;z-index:5}
 nav button{white-space:nowrap;flex-shrink:0;margin:0}
 nav button.active{background:#147bce;outline:2px solid #72baff}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
@@ -28,9 +29,7 @@ nav button.active{background:#147bce;outline:2px solid #72baff}
 .stat strong{display:block;font-size:21px;margin-top:8px}
 .product,.platform,.social{border:1px solid #40516a;padding:14px;border-radius:10px;margin:10px 0}
 .actions{display:flex;flex-wrap:wrap;gap:5px}
-.badge{display:inline-block;background:#34445c;padding:5px 9px;border-radius:7px;font-size:12px}
-.good{background:#245b46}
-.score{display:inline-block;background:#245b46;padding:5px 9px;border-radius:7px;font-size:12px}
+.badge,.score{display:inline-block;background:#245b46;padding:5px 9px;border-radius:7px;font-size:12px}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 a{color:#83bdff}
 .sectionTitle{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -38,21 +37,19 @@ a{color:#83bdff}
 </head>
 <body>
 <main>
-
 <h1>🤖 Affiliate AI Bot V9</h1>
 <p class="muted">Ton centre international de gestion d'affiliation et de marketing</p>
 
 <section id="auth" class="card">
 <h2>Connexion à ton compte</h2>
-<input id="email" type="email" placeholder="Adresse e-mail">
-<input id="password" type="password" placeholder="Mot de passe">
+<input id="email" type="email" autocomplete="email" placeholder="Adresse e-mail">
+<input id="password" type="password" autocomplete="current-password" placeholder="Mot de passe">
 <button id="loginBtn" type="button">Se connecter</button>
 <button id="signupBtn" class="secondary" type="button">Créer un compte</button>
-<p id="authMessage" class="muted">Chargement...</p>
+<p id="authMessage" class="muted">Initialisation...</p>
 </section>
 
 <section id="app" class="hidden">
-
 <nav id="tabs">
 <button class="active" data-tab="home">🏠 Accueil</button>
 <button data-tab="catalog">📦 Produits</button>
@@ -63,7 +60,6 @@ a{color:#83bdff}
 <button data-tab="settings">⚙️ Paramètres</button>
 </nav>
 
-<!-- ACCUEIL -->
 <section id="home" class="page">
 <div class="card">
 <div class="sectionTitle">
@@ -83,16 +79,13 @@ a{color:#83bdff}
 </div>
 <div class="card">
 <h2>📌 Raccourcis</h2>
-<div class="actions">
 <button onclick="openTab('catalog')">Ajouter un produit</button>
 <button onclick="openTab('searchPage')">Chercher un produit</button>
 <button onclick="openTab('platforms')">Mes plateformes</button>
 <button onclick="openTab('socialPage')">Créer une publication</button>
 </div>
-</div>
 </section>
 
-<!-- CATALOGUE -->
 <section id="catalog" class="page hidden">
 <div class="card">
 <h2 id="formTitle">➕ Ajouter un produit</h2>
@@ -113,7 +106,6 @@ a{color:#83bdff}
 </div>
 </section>
 
-<!-- RECHERCHE -->
 <section id="searchPage" class="page hidden">
 <div class="card">
 <h2>🔎 Recherche intelligente</h2>
@@ -143,11 +135,10 @@ a{color:#83bdff}
 </div>
 </section>
 
-<!-- PLATEFORMES -->
 <section id="platforms" class="page hidden">
 <div class="card">
 <h2>🌍 Plateformes d'affiliation</h2>
-<p class="muted">Répertoire de tes réseaux partenaires. Les statuts sont à mettre à jour après inscription et validation des accès.</p>
+<p class="muted">Répertoire de réseaux partenaires. Les inscriptions et connexions sont à effectuer auprès des plateformes.</p>
 <input id="platformSearch" placeholder="Rechercher une plateforme...">
 <div id="platformList"></div>
 </div>
@@ -160,11 +151,9 @@ a{color:#83bdff}
 </div>
 </section>
 
-<!-- RESEAUX SOCIAUX -->
 <section id="socialPage" class="page hidden">
 <div class="card">
 <h2>📱 Réseaux sociaux</h2>
-<p class="muted">Prépare des publications adaptées à tes différents réseaux.</p>
 <div class="grid">
 <div class="social"><strong>Instagram</strong><p class="muted">Posts, Reels et Stories</p><span class="badge">Préparation</span></div>
 <div class="social"><strong>TikTok</strong><p class="muted">Vidéos et descriptions</p><span class="badge">Préparation</span></div>
@@ -180,12 +169,8 @@ a{color:#83bdff}
 <select id="socialProduct"><option value="">Choisir un produit</option></select>
 <label>Réseau social</label>
 <select id="socialNetwork">
-<option>Instagram</option>
-<option>TikTok</option>
-<option>Facebook</option>
-<option>Pinterest</option>
-<option>YouTube Shorts</option>
-<option>Telegram</option>
+<option>Instagram</option><option>TikTok</option><option>Facebook</option>
+<option>Pinterest</option><option>YouTube Shorts</option><option>Telegram</option>
 </select>
 <label>Style de publication</label>
 <select id="socialStyle">
@@ -202,14 +187,12 @@ a{color:#83bdff}
 </div>
 <div class="card">
 <h2>📅 Calendrier de contenu</h2>
-<p class="muted">Prépare ici les idées de publications. La programmation automatique sera ajoutée avec les connexions API et les autorisations des réseaux.</p>
 <textarea id="contentPlan" placeholder="Exemple : lundi Instagram, mercredi TikTok, vendredi Pinterest..."></textarea>
 <button id="savePlan" type="button">Enregistrer mon planning sur cet appareil</button>
 <p id="planMessage" class="muted"></p>
 </div>
 </section>
 
-<!-- STATISTIQUES -->
 <section id="statsPage" class="page hidden">
 <div class="card">
 <h2>📊 Statistiques détaillées</h2>
@@ -220,33 +203,23 @@ a{color:#83bdff}
 <div class="stat">Taux moyen<strong id="detailRate">0 %</strong></div>
 </div>
 </div>
-<div class="card">
-<h2>Répartition par programme</h2>
-<div id="programStats"></div>
-</div>
-<div class="card">
-<h2>Répartition par catégorie</h2>
-<div id="categoryStats"></div>
-</div>
+<div class="card"><h2>Répartition par programme</h2><div id="programStats"></div></div>
+<div class="card"><h2>Répartition par catégorie</h2><div id="categoryStats"></div></div>
 </section>
 
-<!-- PARAMETRES -->
 <section id="settings" class="page hidden">
 <div class="card">
 <h2>⚙️ Paramètres</h2>
 <p>Compte connecté : <strong id="accountEmail"></strong></p>
 <p class="muted">Tes produits sont enregistrés dans ton projet Supabase.</p>
-<p class="muted">Le fichier supabase-config.js doit rester à la racine du dépôt.</p>
 <button id="settingsLogout" class="danger" type="button">Déconnexion</button>
 </div>
 <div class="card">
 <h2>À propos de V9</h2>
-<p>Version : Affiliate AI Bot V9</p>
-<p class="muted">Catalogue, recherche, répertoire partenaire, préparation sociale et statistiques.</p>
-<p class="muted">Les connexions API, les publications automatiques et la récupération en direct des catalogues nécessitent des intégrations et autorisations supplémentaires.</p>
+<p>Catalogue, recherche, répertoire partenaire, préparation sociale et statistiques.</p>
+<p class="muted">Les connexions API et publications automatiques nécessitent des intégrations et autorisations supplémentaires.</p>
 </div>
 </section>
-
 </section>
 </main>
 
@@ -255,7 +228,9 @@ a{color:#83bdff}
 "use strict";
 const $=id=>document.getElementById(id);
 let db=null,user=null,products=[],editingId=null;
-let platforms=[
+let entering=false;
+
+const platforms=[
 {name:"AliExpress Portals",url:"https://portals.aliexpress.com/",region:"Chine / International"},
 {name:"JD.com / JD Union",url:"https://union.jd.com/",region:"Chine"},
 {name:"Alibaba",url:"https://www.alibaba.com/",region:"Chine / International"},
@@ -263,16 +238,16 @@ let platforms=[
 {name:"eBay Partner Network",url:"https://partnernetwork.ebay.com/",region:"International"},
 {name:"Temu",url:"https://www.temu.com/",region:"International"},
 {name:"Banggood",url:"https://www.banggood.com/",region:"International"},
-{name:"Admitad",url:"https://www.admitad.com/",region:"Réseau international"},
-{name:"Awin",url:"https://www.awin.com/fr/",region:"Réseau international"},
-{name:"CJ Affiliate",url:"https://www.cj.com/",region:"Réseau international"},
-{name:"Impact",url:"https://impact.com/",region:"Réseau international"},
-{name:"Rakuten Advertising",url:"https://rakutenadvertising.com/",region:"Réseau international"},
-{name:"Partnerize",url:"https://partnerize.com/",region:"Réseau international"}
+{name:"Admitad",url:"https://www.admitad.com/",region:"International"},
+{name:"Awin",url:"https://www.awin.com/fr/",region:"International"},
+{name:"CJ Affiliate",url:"https://www.cj.com/",region:"International"},
+{name:"Impact",url:"https://impact.com/",region:"International"},
+{name:"Rakuten Advertising",url:"https://rakutenadvertising.com/",region:"International"},
+{name:"Partnerize",url:"https://partnerize.com/",region:"International"}
 ];
 
-function msg(id,t,error=false){
-$(id).textContent=t;
+function msg(id,text,error=false){
+$(id).textContent=text;
 $(id).style.color=error?"#ff9292":"#aab7ca";
 }
 function money(n){
@@ -286,6 +261,7 @@ return Math.round(Math.min(100,commission(p)/5*45+
 Number(p.commission_rate||0)/100*35+
 Math.min(Number(p.price||0)/500,1)*20));
 }
+
 window.openTab=function(id){
 document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
 $(id).classList.remove("hidden");
@@ -294,15 +270,48 @@ if(id==="searchPage")renderSearch();
 if(id==="catalog")renderCatalog();
 if(id==="socialPage")updateSocialProducts();
 };
-function showAuth(){
+
+function showAuth(message){
 $("auth").classList.remove("hidden");
 $("app").classList.add("hidden");
+if(message)msg("authMessage",message);
 }
+
 function showApp(){
 $("auth").classList.add("hidden");
 $("app").classList.remove("hidden");
 $("accountEmail").textContent=user.email||"Compte connecté";
 }
+
+async function enterApp(sessionUser){
+if(!sessionUser||!sessionUser.id)return;
+if(entering)return;
+entering=true;
+user=sessionUser;
+showApp();
+try{
+await loadProducts();
+}catch(error){
+console.error(error);
+msg("productMessage","Erreur de chargement : "+error.message,true);
+}
+entering=false;
+}
+
+async function loadProducts(){
+const {data,error}=await db.from("affiliate_products")
+.select("*").eq("user_id",user.id).order("created_at",{ascending:false});
+if(error){
+msg("productMessage","Erreur de chargement : "+error.message,true);
+products=[];
+renderAll();
+return;
+}
+products=data||[];
+updateCategories();
+renderAll();
+}
+
 function resetForm(){
 editingId=null;
 ["productName","category","price","rate","program","affiliateUrl","notes"].forEach(x=>$(x).value="");
@@ -310,8 +319,9 @@ $("formTitle").textContent="➕ Ajouter un produit";
 $("saveBtn").textContent="Enregistrer le produit";
 $("cancelEditBtn").classList.add("hidden");
 }
+
 function formData(){
-return {
+return{
 name:$("productName").value.trim(),
 category:$("category").value.trim(),
 price:Number($("price").value||0),
@@ -321,28 +331,26 @@ affiliate_url:$("affiliateUrl").value.trim(),
 notes:$("notes").value.trim()
 };
 }
+
 function valid(p){
 if(!p.name){msg("productMessage","Le nom du produit est obligatoire.",true);return false;}
 if(!Number.isFinite(p.price)||p.price<0){msg("productMessage","Prix invalide.",true);return false;}
 if(!Number.isFinite(p.commission_rate)||p.commission_rate<0||p.commission_rate>100){msg("productMessage","Commission entre 0 et 100 %.",true);return false;}
 return true;
 }
-async function loadProducts(){
-const {data,error}=await db.from("affiliate_products").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
-if(error){msg("productMessage","Erreur de chargement : "+error.message,true);return;}
-products=data||[];
-updateCategories();
-renderAll();
-}
+
 function updateCategories(){
 const old=$("categoryFilter").value;
 const cats=[...new Set(products.map(p=>(p.category||"").trim()).filter(Boolean))].sort();
 $("categoryFilter").innerHTML='<option value="">Toutes les catégories</option>';
 cats.forEach(c=>{
-const o=document.createElement("option");o.value=c;o.textContent=c;$("categoryFilter").appendChild(o);
+const o=document.createElement("option");
+o.value=c;o.textContent=c;
+$("categoryFilter").appendChild(o);
 });
 if(cats.includes(old))$("categoryFilter").value=old;
 }
+
 function renderAll(){
 renderStats();
 renderCatalog();
@@ -350,6 +358,7 @@ renderSearch();
 updateSocialProducts();
 renderSuggestions();
 }
+
 function renderStats(){
 const count=products.length;
 const value=products.reduce((s,p)=>s+Number(p.price||0),0);
@@ -374,8 +383,9 @@ categories[cat]=(categories[cat]||0)+1;
 $("programStats").textContent=Object.entries(programs).map(([k,v])=>k+" : "+v+" produit(s)").join(" · ")||"Aucun programme.";
 $("categoryStats").textContent=Object.entries(categories).map(([k,v])=>k+" : "+v+" produit(s)").join(" · ")||"Aucune catégorie.";
 const best=[...products].sort((a,b)=>score(b)-score(a))[0];
-$("bestProduct").textContent=best?best.name+" — score "+score(best)+"/100 — "+money(commission(best))+" de commission estimée par vente.":"Ajoute des produits pour commencer.";
+$("bestProduct").textContent=best?best.name+" — score "+score(best)+"/100 — "+money(commission(best))+" estimés par vente.":"Ajoute des produits pour commencer.";
 }
+
 function makeProductCard(p){
 const box=document.createElement("div");box.className="product";
 const h=document.createElement("h3");h.textContent=p.name;box.appendChild(h);
@@ -398,11 +408,13 @@ const del=document.createElement("button");del.type="button";del.className="dang
 actions.append(edit,del);box.appendChild(actions);
 return box;
 }
+
 function renderCatalog(){
 const target=$("catalogProducts");target.innerHTML="";
 if(!products.length){target.textContent="Ton catalogue est vide.";return;}
 products.forEach(p=>target.appendChild(makeProductCard(p)));
 }
+
 function filtered(){
 const q=$("search").value.trim().toLowerCase();
 const cat=$("categoryFilter").value;
@@ -419,6 +431,7 @@ return textMatch&&(!cat||p.category===cat)&&
 (rate===null||r>=rate);
 });
 }
+
 function renderSearch(){
 const list=filtered();
 const sort=$("sort").value;
@@ -436,12 +449,25 @@ const target=$("searchResults");target.innerHTML="";
 if(!list.length){target.textContent="Aucun produit ne correspond à ces critères.";return;}
 list.forEach(p=>target.appendChild(makeProductCard(p)));
 }
+
 function renderSuggestions(){
 const target=$("suggestions");target.innerHTML="";
 if(!products.length){target.textContent="Ajoute des produits pour recevoir des suggestions.";return;}
 const best=[...products].sort((a,b)=>score(b)-score(a))[0];
 const p=document.createElement("p");
-p.textContent="🏆 Produit à surveiller : "+best.name+" — "+money(commission(best))+" de commission estimée par vente.";
+p.textContent="🏆 Produit à surveiller : "+best.name+" — "+money(commission(best))+" estimés par vente.";
 target.appendChild(p);
 const cats={};
-products.forEach(p=>{const c=p.category||"Sans catégorie";cats[c]=(cats[c]|
+products.forEach(item=>{
+const c=item.category||"Sans catégorie";
+cats[c]=(cats[c]||0)+1;
+});
+const top=Object.entries(cats).sort((a,b)=>b[1]-a[1])[0];
+const info=document.createElement("p");
+info.textContent="Catégorie la plus représentée : "+top[0]+" ("+top[1]+" produit(s)).";
+target.appendChild(info);
+}
+
+async function saveProduct(){
+const p=formData();
+if(!valid(p))ret
