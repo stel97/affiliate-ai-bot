@@ -4,412 +4,74 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Affiliate AI Bot V4</title>
+<title>Affiliate AI Bot V4 - Diagnostic</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f5fa;color:#20283a}
-header{background:#172554;color:white;padding:22px 18px}
-header h1{margin:0 0 6px;font-size:25px}
-header p{margin:0;color:#cbd5e1}
-main{max-width:950px;margin:auto;padding:16px}
-.card{background:white;border-radius:13px;padding:17px;margin-bottom:15px;box-shadow:0 3px 12px #17255412}
-h2{font-size:20px;margin:0 0 14px}
-h3{margin:0 0 9px}
-label{display:block;font-weight:bold;font-size:14px;margin:12px 0 5px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;background:white}
-textarea{min-height:90px}
-button{border:0;border-radius:8px;padding:12px 15px;font-weight:bold;cursor:pointer}
-.primary{background:#2563eb;color:white;margin-top:12px}
-.secondary{background:#e8edf7;color:#172554;margin:5px 5px 0 0}
-.danger{background:#fee2e2;color:#991b1b;padding:8px 10px}
-nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:white;position:sticky;top:0;z-index:2}
-nav button{white-space:nowrap;background:#e8edf7;color:#172554}
-nav button.active{background:#2563eb;color:white}
-section{display:none}
-section.active{display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-.stat{background:#eef4ff;border-radius:10px;padding:14px}
-.stat strong{display:block;font-size:23px;color:#1d4ed8;margin-top:5px}
-.muted{color:#64748b;font-size:13px;line-height:1.5}
-.notice{background:#fff7ed;border:1px solid #fed7aa;padding:12px;border-radius:9px;color:#9a3412;font-size:14px;line-height:1.5}
-.success{background:#ecfdf5;border:1px solid #a7f3d0;padding:12px;border-radius:9px;color:#065f46;font-size:14px;line-height:1.5}
-.product{border:1px solid #e2e8f0;border-radius:10px;padding:13px;margin-top:10px}
-.product p{margin:5px 0;color:#475569;font-size:14px;overflow-wrap:anywhere}
-.tag{display:inline-block;background:#dbeafe;color:#1e40af;border-radius:20px;padding:4px 8px;font-size:12px}
-.empty{padding:18px;text-align:center;color:#64748b}
-.hidden{display:none}
-#status{margin-top:12px}
-footer{text-align:center;color:#64748b;font-size:12px;padding:25px}
+body{font-family:Arial,sans-serif;background:#f3f5fa;color:#20283a;margin:0;padding:20px}
+.card{background:white;padding:20px;border-radius:12px;max-width:650px;margin:30px auto;box-shadow:0 3px 12px #17255415}
+h1{font-size:23px}
+.status{padding:14px;background:#fff7ed;border-radius:8px;line-height:1.6;overflow-wrap:anywhere}
+button{padding:12px;border:0;border-radius:8px;background:#2563eb;color:white;font-weight:bold;margin-top:12px}
 </style>
 </head>
 <body>
-<header>
+<div class="card">
 <h1>🤖 Affiliate AI Bot V4</h1>
-<p>Ton tableau de commande pour l'affiliation</p>
-</header>
-
-<main>
-<section id="auth" class="active">
-<div class="card">
-<h2>🔐 Connexion à ton espace</h2>
-<p class="muted">Crée ton compte ou connecte-toi pour retrouver tes produits enregistrés dans Supabase.</p>
-<label for="email">Adresse e-mail</label>
-<input id="email" type="email" autocomplete="email" placeholder="ton@email.com">
-<label for="password">Mot de passe</label>
-<input id="password" type="password" autocomplete="current-password" placeholder="Au moins 6 caractères">
-<button class="primary" id="signupBtn">Créer mon compte</button>
-<button class="secondary" id="loginBtn">Me connecter</button>
-<div id="status" aria-live="polite"></div>
+<h2>Diagnostic Supabase</h2>
+<div id="diagnostic" class="status">Vérification en cours...</div>
+<button onclick="location.reload()">Recommencer le test</button>
 </div>
-<div class="card">
-<h3>À savoir</h3>
-<p class="muted">Si la confirmation par e-mail est activée dans Supabase, tu devras confirmer ton adresse avant de te connecter. Ne partage jamais ton mot de passe.</p>
-</div>
-</section>
-
-<div id="app" class="hidden">
-<div class="card">
-<div id="userInfo" class="muted"></div>
-<button class="secondary" id="logoutBtn">Se déconnecter</button>
-</div>
-
-<nav>
-<button class="active" data-tab="dashboard">Tableau de bord</button>
-<button data-tab="products">Produits</button>
-<button data-tab="campaigns">Publicités</button>
-<button data-tab="accounts">Réseaux sociaux</button>
-</nav>
-
-<section id="dashboard" class="active">
-<div class="card">
-<h2>Bienvenue sur la V4</h2>
-<p class="muted">Tes produits sont maintenant enregistrés dans ta base Supabase personnelle.</p>
-<div class="grid">
-<div class="stat">Produits enregistrés<strong id="totalProducts">0</strong></div>
-<div class="stat">Campagnes<strong id="totalAds">0</strong></div>
-<div class="stat">Commission estimée<strong id="totalCommission">0,00 €</strong></div>
-</div>
-</div>
-<div class="card">
-<h2>Recherche automatique</h2>
-<p class="muted">Les connexions aux programmes affiliés seront ajoutées dans une prochaine étape. Pour le moment, tu peux enregistrer et gérer tes produits manuellement.</p>
-<div class="notice">Aucune recherche en direct auprès d'Amazon, Awin ou des autres plateformes n'est encore active.</div>
-</div>
-</section>
-
-<section id="products">
-<div class="card">
-<h2>🔎 Rechercher dans mes produits</h2>
-<input id="searchProducts" placeholder="Nom ou catégorie..." oninput="renderProducts()">
-</div>
-<div class="card">
-<h2>➕ Ajouter un produit</h2>
-<form id="productForm">
-<label for="productName">Nom du produit *</label>
-<input id="productName" required placeholder="Ex. Écouteurs sans fil">
-<label for="productCategory">Catégorie</label>
-<select id="productCategory">
-<option>Technologie</option><option>Maison</option><option>Beauté</option>
-<option>Mode</option><option>Sport</option><option>Jardin</option>
-<option>Formation</option><option>Autre</option>
-</select>
-<label for="productPrice">Prix (€)</label>
-<input id="productPrice" type="number" min="0" step="0.01" value="0">
-<label for="productRate">Commission (%)</label>
-<input id="productRate" type="number" min="0" max="100" step="0.1" value="0">
-<label for="productProgram">Plateforme</label>
-<select id="productProgram">
-<option>Amazon Partenaires</option><option>Awin</option>
-<option>ClickBank</option><option>AliExpress</option>
-<option>CJ Affiliate</option><option>Autre</option>
-</select>
-<label for="productLink">Lien affilié</label>
-<input id="productLink" type="url" placeholder="https://...">
-<label for="productNotes">Notes</label>
-<textarea id="productNotes" placeholder="Description ou remarques"></textarea>
-<button class="primary" type="submit" id="saveProductBtn">Enregistrer dans Supabase</button>
-</form>
-</div>
-<div class="card">
-<h2>📦 Mon catalogue</h2>
-<div id="productList"></div>
-</div>
-</section>
-
-<section id="campaigns">
-<div class="card">
-<h2>✍️ Préparer une publicité</h2>
-<label for="campaignProduct">Produit</label>
-<select id="campaignProduct"></select>
-<label for="campaignNetwork">Réseau social</label>
-<select id="campaignNetwork">
-<option>Facebook</option><option>Instagram</option><option>TikTok</option>
-<option>YouTube</option><option>Pinterest</option><option>X</option>
-<option>LinkedIn</option><option>Telegram</option><option>WhatsApp</option>
-</select>
-<button class="primary" onclick="generateAd()">Générer un texte publicitaire</button>
-<label for="adOutput">Texte proposé</label>
-<textarea id="adOutput" placeholder="Ton texte apparaîtra ici"></textarea>
-<button class="secondary" onclick="copyAd()">Copier</button>
-<button class="secondary" onclick="saveAd()">Enregistrer la campagne</button>
-<p class="muted">Relis chaque publicité avant publication et indique clairement la présence d'un lien affilié.</p>
-</div>
-<div class="card">
-<h2>Mes campagnes</h2>
-<div id="adList"></div>
-</div>
-</section>
-
-<section id="accounts">
-<div class="card">
-<h2>🌍 Mes réseaux sociaux</h2>
-<p class="muted">Ces informations sont conservées dans ce navigateur. Ne saisis aucun mot de passe ni jeton de connexion.</p>
-<div id="accountFields"></div>
-<button class="primary" onclick="saveAccounts()">Enregistrer les comptes</button>
-<div class="notice">Les comptes ne sont pas encore connectés aux réseaux et aucune publication automatique n'est effectuée.</div>
-</div>
-</section>
-</div>
-</main>
-<footer>Affiliate AI Bot V4 — Gestion sécurisée des produits</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
+
 <script>
-const statusBox=document.getElementById("status");
-function showStatus(message,type="notice"){
- statusBox.className=type;
- statusBox.textContent=message;
+(function(){
+const box=document.getElementById("diagnostic");
+const config=window.SUPABASE_CONFIG;
+
+let messages=[];
+
+if(!config){
+ messages.push("❌ Configuration absente : window.SUPABASE_CONFIG est introuvable.");
+}else{
+ messages.push("✅ Objet de configuration trouvé.");
+
+ if(typeof config.url!=="string" || !config.url.trim()){
+  messages.push("❌ URL Supabase absente ou incorrecte.");
+ }else if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(config.url.trim())){
+  messages.push("❌ Format de l'URL Supabase incorrect. Vérifie qu'elle ne contient pas /rest/v1/.");
+ }else{
+  messages.push("✅ URL Supabase présente et format valide.");
+ }
+
+ if(typeof config.publishableKey!=="string" || !config.publishableKey.trim()){
+  messages.push("❌ Clé publishable absente ou incorrecte.");
+ }else if(config.publishableKey.includes("COLLE_ICI") || config.publishableKey.includes("MASQUÉ")){
+  messages.push("❌ La clé contient encore un texte de remplacement.");
+ }else{
+  messages.push("✅ Clé publishable présente. Sa valeur reste cachée.");
+ }
 }
-if(!window.SUPABASE_CONFIG ||
- !window.SUPABASE_CONFIG.url ||
- !window.SUPABASE_CONFIG.publishableKey ||
- window.SUPABASE_CONFIG.url.includes("COLLE_ICI") ||
- window.SUPABASE_CONFIG.publishableKey.includes("COLLE_ICI")){
- showStatus("Configuration Supabase introuvable. Vérifie le fichier supabase-config.js et ses deux valeurs.");
- throw new Error("Supabase configuration missing");
-}
+
 if(!window.supabase){
- showStatus("La bibliothèque Supabase n'a pas pu être chargée. Vérifie ta connexion internet.");
- throw new Error("Supabase library missing");
-}
-const db=window.supabase.createClient(
- window.SUPABASE_CONFIG.url,
- window.SUPABASE_CONFIG.publishableKey
-);
-
-let currentUser=null;
-let products=[];
-let ads=JSON.parse(localStorage.getItem("affiliateAds")||"[]");
-let accounts=JSON.parse(localStorage.getItem("affiliateAccounts")||"{}");
-
-function money(value){
- return (Number(value)||0).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
-}
-function safe(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-function showApp(user){
- currentUser=user;
- document.getElementById("auth").classList.remove("active");
- document.getElementById("auth").classList.add("hidden");
- document.getElementById("app").classList.remove("hidden");
- document.getElementById("userInfo").textContent="Connecté : "+user.email;
- renderAccounts();
- loadProducts();
-}
-function showLogin(){
- currentUser=null;
- document.getElementById("app").classList.add("hidden");
- document.getElementById("auth").classList.remove("hidden");
- document.getElementById("auth").classList.add("active");
+ messages.push("❌ Bibliothèque Supabase non chargée.");
+}else{
+ messages.push("✅ Bibliothèque Supabase chargée.");
 }
 
-document.getElementById("signupBtn").addEventListener("click",async()=>{
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- if(!email||password.length<6){
-  showStatus("Entre une adresse e-mail valide et un mot de passe d'au moins 6 caractères.");
-  return;
- }
- showStatus("Création du compte en cours...");
- const {data,error}=await db.auth.signUp({email,password});
- if(error){showStatus(error.message);return}
- if(data.session){
-  showStatus("Compte créé. Connexion réussie !","success");
-  showApp(data.user);
- }else{
-  showStatus("Compte créé. Consulte ta boîte e-mail pour confirmer ton adresse, puis connecte-toi.","success");
- }
-});
-
-document.getElementById("loginBtn").addEventListener("click",async()=>{
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- if(!email||!password){showStatus("Entre ton adresse e-mail et ton mot de passe.");return}
- showStatus("Connexion en cours...");
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){showStatus(error.message);return}
- showStatus("Connexion réussie !","success");
- showApp(data.user);
-});
-
-document.getElementById("logoutBtn").addEventListener("click",async()=>{
- const {error}=await db.auth.signOut();
- if(error){alert(error.message);return}
- products=[];
- showLogin();
- showStatus("Tu es déconnecté.","success");
-});
-
-db.auth.onAuthStateChange((event,session)=>{
- if(session?.user && !currentUser) showApp(session.user);
- if(!session && currentUser) showLogin();
-});
-
-async function loadProducts(){
- if(!currentUser)return;
- const {data,error}=await db.from("affiliate_products")
-  .select("*").order("created_at",{ascending:false});
- if(error){
-  alert("Impossible de charger les produits : "+error.message);
-  return;
- }
- products=(data||[]).map(row=>({
-  id:row.id,name:row.name,category:row.category||"Autre",
-  price:Number(row.price)||0,rate:Number(row.commission_rate)||0,
-  program:row.program||"Autre",link:row.affiliate_url||"",
-  notes:row.notes||""
- }));
- renderProducts();
- updateDashboard();
+if(config && typeof config.url==="string" &&
+ config.url.trim() &&
+ typeof config.publishableKey==="string" &&
+ config.publishableKey.trim() &&
+ window.supabase &&
+ /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(config.url.trim()) &&
+ !config.publishableKey.includes("COLLE_ICI") &&
+ !config.publishableKey.includes("MASQUÉ")){
+ messages.push("🎉 Configuration détectée. Le test de présence est réussi.");
 }
 
-document.getElementById("productForm").addEventListener("submit",async event=>{
- event.preventDefault();
- if(!currentUser){alert("Connecte-toi d'abord.");return}
- const button=document.getElementById("saveProductBtn");
- button.disabled=true;
- button.textContent="Enregistrement...";
- const row={
-  user_id:currentUser.id,
-  name:document.getElementById("productName").value.trim(),
-  category:document.getElementById("productCategory").value,
-  price:Number(document.getElementById("productPrice").value)||0,
-  commission_rate:Number(document.getElementById("productRate").value)||0,
-  program:document.getElementById("productProgram").value,
-  affiliate_url:document.getElementById("productLink").value.trim()||null,
-  notes:document.getElementById("productNotes").value.trim()||null,
-  source:"manual"
- };
- const {error}=await db.from("affiliate_products").insert(row);
- button.disabled=false;
- button.textContent="Enregistrer dans Supabase";
- if(error){alert("Erreur : "+error.message);return}
- event.target.reset();
- await loadProducts();
- alert("Produit enregistré dans Supabase !");
-});
-
-async function deleteProduct(id){
- if(!confirm("Supprimer ce produit ?"))return;
- const {error}=await db.from("affiliate_products").delete().eq("id",id);
- if(error){alert("Erreur : "+error.message);return}
- await loadProducts();
-}
-function renderProducts(){
- const query=(document.getElementById("searchProducts")?.value||"").toLowerCase();
- const filtered=products.filter(p=>(p.name+" "+p.category+" "+p.program).toLowerCase().includes(query));
- const list=document.getElementById("productList");
- if(!list)return;
- if(!filtered.length){
-  list.innerHTML='<div class="empty">Aucun produit trouvé.</div>';
- }else{
-  list.innerHTML=filtered.map(p=>`
-   <div class="product">
-    <h3>${safe(p.name)}</h3>
-    <span class="tag">${safe(p.category)}</span>
-    <p>Prix : ${money(p.price)} · Commission : ${Number(p.rate)||0}%</p>
-    <p>Plateforme : ${safe(p.program)}</p>
-    <p>Commission estimée par vente : <strong>${money(p.price*p.rate/100)}</strong></p>
-    ${p.notes?`<p>${safe(p.notes)}</p>`:""}
-    ${p.link?`<p><a href="${safe(p.link)}" target="_blank" rel="noopener noreferrer">Ouvrir le lien affilié</a></p>`:""}
-    <button class="danger" onclick="deleteProduct('${safe(p.id)}')">Supprimer</button>
-   </div>`).join("");
- }
- const select=document.getElementById("campaignProduct");
- if(select)select.innerHTML=products.length
-  ?products.map(p=>`<option value="${safe(p.id)}">${safe(p.name)}</option>`).join("")
-  :'<option value="">Ajoute d’abord un produit</option>';
-}
-function updateDashboard(){
- document.getElementById("totalProducts").textContent=products.length;
- document.getElementById("totalAds").textContent=ads.length;
- const total=products.reduce((sum,p)=>sum+p.price*p.rate/100,0);
- document.getElementById("totalCommission").textContent=money(total);
-}
-function generateAd(){
- const p=products.find(item=>String(item.id)===document.getElementById("campaignProduct").value);
- if(!p){alert("Ajoute d'abord un produit.");return}
- const link=p.link||"[Ajoute ton lien affilié]";
- document.getElementById("adOutput").value=
- `✨ Découvre ${p.name} !\n\nUne idée à découvrir dans la catégorie ${p.category.toLowerCase()}.\n\nEn savoir plus : ${link}\n\nCe post contient un lien affilié. Je peux recevoir une commission si tu effectues un achat, sans frais supplémentaires pour toi.\n\n#bonsplans #decouverte`;
-}
-async function copyAd(){
- const text=document.getElementById("adOutput").value;
- if(!text){alert("Génère d'abord une publicité.");return}
- try{await navigator.clipboard.writeText(text);alert("Texte copié !")}
- catch(e){alert("Sélectionne le texte pour le copier.")}
-}
-function saveAd(){
- const text=document.getElementById("adOutput").value.trim();
- if(!text){alert("Génère d'abord une publicité.");return}
- ads.push({id:Date.now(),text,network:document.getElementById("campaignNetwork").value,date:new Date().toLocaleDateString("fr-FR")});
- localStorage.setItem("affiliateAds",JSON.stringify(ads));
- renderAds();updateDashboard();alert("Campagne enregistrée dans ce navigateur.");
-}
-function renderAds(){
- const list=document.getElementById("adList");
- if(!list)return;
- list.innerHTML=ads.length?ads.map(a=>`
-  <div class="product"><strong>${safe(a.network)}</strong> · ${safe(a.date)}
-  <p>${safe(a.text)}</p>
-  <button class="danger" onclick="deleteAd(${Number(a.id)})">Supprimer</button></div>`
- ).join(""):'<div class="empty">Aucune campagne enregistrée.</div>';
-}
-function deleteAd(id){
- ads=ads.filter(a=>Number(a.id)!==id);
- localStorage.setItem("affiliateAds",JSON.stringify(ads));
- renderAds();updateDashboard();
-}
-const networkNames=["Facebook","Instagram","TikTok","YouTube","Pinterest","X","LinkedIn","Telegram","WhatsApp"];
-function renderAccounts(){
- document.getElementById("accountFields").innerHTML=networkNames.map(name=>`
-  <label for="account-${name}">${name}</label>
-  <input id="account-${name}" value="${safe(accounts[name]||"")}" placeholder="Nom ou URL publique">`
- ).join("");
-}
-function saveAccounts(){
- networkNames.forEach(name=>accounts[name]=document.getElementById("account-"+name).value.trim());
- localStorage.setItem("affiliateAccounts",JSON.stringify(accounts));
- alert("Comptes enregistrés dans ce navigateur.");
-}
-function showTab(id){
- document.querySelectorAll("#app main section").forEach(s=>s.classList.toggle("active",s.id===id));
- document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
- if(id==="products")renderProducts();
- if(id==="campaigns")renderAds();
-}
-document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
-renderAds();
-updateDashboard();
-
-db.auth.getSession().then(({data,error})=>{
- if(error){showStatus(error.message);return}
- if(data.session)showApp(data.session.user);
-});
+box.innerHTML=messages.map(m=>"<div>"+m+"</div>").join("<br>");
+})();
 </script>
 </body>
 </html>
