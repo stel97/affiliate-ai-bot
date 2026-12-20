@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Affiliate AI Bot V9 corrigée</title>
+<title>Affiliate AI Bot V9</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
+<script src="./supabase-config.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101827;color:#f4f6fb;font-family:Arial,sans-serif}
@@ -15,7 +15,7 @@ h1{font-size:25px}h2{font-size:20px}
 .muted{color:#aab7ca;font-size:13px}
 .card{background:#1d293b;padding:17px;border-radius:13px;margin:14px 0}
 input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #43516a;border-radius:8px;background:#101827;color:white;font-size:15px}
-textarea{min-height:100px;resize:vertical}
+textarea{min-height:90px;resize:vertical}
 button{padding:11px 14px;border:0;border-radius:8px;background:#3985f6;color:white;font-weight:bold;margin:4px;cursor:pointer}
 button.secondary{background:#475569}
 button.danger{background:#d94848}
@@ -33,12 +33,13 @@ nav button.active{background:#147bce;outline:2px solid #72baff}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 a{color:#83bdff}
 .sectionTitle{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.notice{padding:12px;border-radius:8px;background:#26364d;margin:10px 0}
 </style>
 </head>
 <body>
 <main>
 <h1>🤖 Affiliate AI Bot V9</h1>
-<p class="muted">Ton centre international de gestion d'affiliation et de marketing</p>
+<p class="muted">Centre international de gestion d'affiliation et de marketing</p>
 
 <section id="auth" class="card">
 <h2>Connexion à ton compte</h2>
@@ -79,10 +80,10 @@ a{color:#83bdff}
 </div>
 <div class="card">
 <h2>📌 Raccourcis</h2>
-<button onclick="openTab('catalog')">Ajouter un produit</button>
-<button onclick="openTab('searchPage')">Chercher un produit</button>
-<button onclick="openTab('platforms')">Mes plateformes</button>
-<button onclick="openTab('socialPage')">Créer une publication</button>
+<button data-open="catalog">Ajouter un produit</button>
+<button data-open="searchPage">Chercher un produit</button>
+<button data-open="platforms">Mes plateformes</button>
+<button data-open="socialPage">Créer une publication</button>
 </div>
 </section>
 
@@ -109,6 +110,7 @@ a{color:#83bdff}
 <section id="searchPage" class="page hidden">
 <div class="card">
 <h2>🔎 Recherche intelligente</h2>
+<p class="muted">Recherche dans ton catalogue et, séparément, sur AliExpress.</p>
 <input id="search" placeholder="Nom, catégorie, programme, mots-clés...">
 <div class="filters">
 <select id="categoryFilter"><option value="">Toutes les catégories</option></select>
@@ -129,6 +131,20 @@ a{color:#83bdff}
 <p id="resultCount" class="muted"></p>
 <div id="searchResults"></div>
 </div>
+
+<div class="card">
+<h2>🌍 Recherche AliExpress</h2>
+<p class="muted">Recherche via ta fonction Supabase ar-affiliate.</p>
+<input id="aliKeywords" placeholder="Exemple : écouteurs bluetooth, montre connectée...">
+<div class="filters">
+<input id="aliMinPrice" type="number" min="0" placeholder="Prix minimum €">
+<input id="aliMaxPrice" type="number" min="0" placeholder="Prix maximum €">
+</div>
+<button id="aliSearchBtn" type="button">Rechercher sur AliExpress</button>
+<p id="aliMessage" class="muted"></p>
+<div id="aliResults"></div>
+</div>
+
 <div class="card">
 <h2>💡 Suggestions</h2>
 <div id="suggestions"></div>
@@ -217,7 +233,7 @@ a{color:#83bdff}
 <div class="card">
 <h2>À propos de V9</h2>
 <p>Catalogue, recherche, répertoire partenaire, préparation sociale et statistiques.</p>
-<p class="muted">Les connexions API et publications automatiques nécessitent des intégrations et autorisations supplémentaires.</p>
+<p class="muted">La recherche AliExpress utilise une fonction Edge Supabase. Les publications automatiques nécessitent des intégrations supplémentaires.</p>
 </div>
 </section>
 </section>
@@ -227,8 +243,7 @@ a{color:#83bdff}
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-let db=null,user=null,products=[],editingId=null;
-let entering=false;
+let db=null,user=null,products=[],editingId=null,entering=false;
 
 const platforms=[
 {name:"AliExpress Portals",url:"https://portals.aliexpress.com/",region:"Chine / International"},
@@ -261,7 +276,22 @@ return Math.round(Math.min(100,commission(p)/5*45+
 Number(p.commission_rate||0)/100*35+
 Math.min(Number(p.price||0)/500,1)*20));
 }
-
+function safeUrl(value){
+try{
+const u=new URL(value);
+return ["https:","http:"].includes(u.protocol)?u.href:"";
+}catch(e){return "";}
+}
+function showAuth(message){
+$("auth").classList.remove("hidden");
+$("app").classList.add("hidden");
+if(message)msg("authMessage",message);
+}
+function showApp(){
+$("auth").classList.add("hidden");
+$("app").classList.remove("hidden");
+$("accountEmail").textContent=user.email||"Compte connecté";
+}
 window.openTab=function(id){
 document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
 $(id).classList.remove("hidden");
@@ -271,47 +301,23 @@ if(id==="catalog")renderCatalog();
 if(id==="socialPage")updateSocialProducts();
 };
 
-function showAuth(message){
-$("auth").classList.remove("hidden");
-$("app").classList.add("hidden");
-if(message)msg("authMessage",message);
-}
-
-function showApp(){
-$("auth").classList.add("hidden");
-$("app").classList.remove("hidden");
-$("accountEmail").textContent=user.email||"Compte connecté";
-}
-
 async function enterApp(sessionUser){
-if(!sessionUser||!sessionUser.id)return;
-if(entering)return;
+if(!sessionUser||!sessionUser.id||entering)return;
 entering=true;
 user=sessionUser;
 showApp();
-try{
-await loadProducts();
-}catch(error){
-console.error(error);
-msg("productMessage","Erreur de chargement : "+error.message,true);
-}
+try{await loadProducts();}
+catch(e){msg("productMessage","Erreur : "+e.message,true);}
 entering=false;
 }
-
 async function loadProducts(){
 const {data,error}=await db.from("affiliate_products")
 .select("*").eq("user_id",user.id).order("created_at",{ascending:false});
-if(error){
-msg("productMessage","Erreur de chargement : "+error.message,true);
-products=[];
-renderAll();
-return;
-}
+if(error)throw error;
 products=data||[];
 updateCategories();
 renderAll();
 }
-
 function resetForm(){
 editingId=null;
 ["productName","category","price","rate","program","affiliateUrl","notes"].forEach(x=>$(x).value="");
@@ -319,7 +325,6 @@ $("formTitle").textContent="➕ Ajouter un produit";
 $("saveBtn").textContent="Enregistrer le produit";
 $("cancelEditBtn").classList.add("hidden");
 }
-
 function formData(){
 return{
 name:$("productName").value.trim(),
@@ -331,34 +336,25 @@ affiliate_url:$("affiliateUrl").value.trim(),
 notes:$("notes").value.trim()
 };
 }
-
 function valid(p){
 if(!p.name){msg("productMessage","Le nom du produit est obligatoire.",true);return false;}
 if(!Number.isFinite(p.price)||p.price<0){msg("productMessage","Prix invalide.",true);return false;}
 if(!Number.isFinite(p.commission_rate)||p.commission_rate<0||p.commission_rate>100){msg("productMessage","Commission entre 0 et 100 %.",true);return false;}
+if(p.affiliate_url&&!safeUrl(p.affiliate_url)){msg("productMessage","Le lien doit être une URL HTTP ou HTTPS valide.",true);return false;}
 return true;
 }
-
 function updateCategories(){
 const old=$("categoryFilter").value;
 const cats=[...new Set(products.map(p=>(p.category||"").trim()).filter(Boolean))].sort();
 $("categoryFilter").innerHTML='<option value="">Toutes les catégories</option>';
 cats.forEach(c=>{
-const o=document.createElement("option");
-o.value=c;o.textContent=c;
-$("categoryFilter").appendChild(o);
+const o=document.createElement("option");o.value=c;o.textContent=c;$("categoryFilter").appendChild(o);
 });
 if(cats.includes(old))$("categoryFilter").value=old;
 }
-
 function renderAll(){
-renderStats();
-renderCatalog();
-renderSearch();
-updateSocialProducts();
-renderSuggestions();
+renderStats();renderCatalog();renderSearch();updateSocialProducts();renderSuggestions();
 }
-
 function renderStats(){
 const count=products.length;
 const value=products.reduce((s,p)=>s+Number(p.price||0),0);
@@ -372,20 +368,16 @@ $("detailCount").textContent=count;
 $("detailPrice").textContent=money(count?value/count:0);
 $("detailCommission").textContent=money(total);
 $("detailRate").textContent=avg.toFixed(1)+" %";
-
 const programs={},categories={};
 products.forEach(p=>{
-const pr=p.program||"Non renseigné";
-const cat=p.category||"Sans catégorie";
-programs[pr]=(programs[pr]||0)+1;
-categories[cat]=(categories[cat]||0)+1;
+const pr=p.program||"Non renseigné",cat=p.category||"Sans catégorie";
+programs[pr]=(programs[pr]||0)+1;categories[cat]=(categories[cat]||0)+1;
 });
 $("programStats").textContent=Object.entries(programs).map(([k,v])=>k+" : "+v+" produit(s)").join(" · ")||"Aucun programme.";
 $("categoryStats").textContent=Object.entries(categories).map(([k,v])=>k+" : "+v+" produit(s)").join(" · ")||"Aucune catégorie.";
 const best=[...products].sort((a,b)=>score(b)-score(a))[0];
 $("bestProduct").textContent=best?best.name+" — score "+score(best)+"/100 — "+money(commission(best))+" estimés par vente.":"Ajoute des produits pour commencer.";
 }
-
 function makeProductCard(p){
 const box=document.createElement("div");box.className="product";
 const h=document.createElement("h3");h.textContent=p.name;box.appendChild(h);
@@ -394,30 +386,21 @@ const c=document.createElement("p");c.textContent="Commission : "+Number(p.commi
 const s=document.createElement("span");s.className="score";s.textContent="Score : "+score(p)+"/100";box.appendChild(s);
 if(p.program){const pr=document.createElement("p");pr.className="muted";pr.textContent="Programme : "+p.program;box.appendChild(pr);}
 if(p.notes){const n=document.createElement("p");n.textContent=p.notes;box.appendChild(n);}
-if(p.affiliate_url){
-try{
-const u=new URL(p.affiliate_url);
-if(u.protocol==="https:"||u.protocol==="http:"){
-const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ouvrir le lien affilié";box.appendChild(a);
-}
-}catch(e){}
-}
+const url=safeUrl(p.affiliate_url||"");
+if(url){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ouvrir le lien affilié";box.appendChild(a);}
 const actions=document.createElement("div");actions.className="actions";
 const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="Modifier";edit.onclick=()=>editProduct(p.id);
 const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="Supprimer";del.onclick=()=>deleteProduct(p.id);
 actions.append(edit,del);box.appendChild(actions);
 return box;
 }
-
 function renderCatalog(){
 const target=$("catalogProducts");target.innerHTML="";
 if(!products.length){target.textContent="Ton catalogue est vide.";return;}
 products.forEach(p=>target.appendChild(makeProductCard(p)));
 }
-
 function filtered(){
-const q=$("search").value.trim().toLowerCase();
-const cat=$("categoryFilter").value;
+const q=$("search").value.trim().toLowerCase(),cat=$("categoryFilter").value;
 const min=$("minPrice").value===""?null:Number($("minPrice").value);
 const max=$("maxPrice").value===""?null:Number($("maxPrice").value);
 const rate=$("minRate").value===""?null:Number($("minRate").value);
@@ -426,18 +409,14 @@ const fields=[p.name,p.category,p.program,p.notes].join(" ").toLowerCase();
 const words=q.split(/\s+/).filter(Boolean);
 const textMatch=words.every(w=>fields.includes(w));
 const price=Number(p.price||0),r=Number(p.commission_rate||0);
-return textMatch&&(!cat||p.category===cat)&&
-(min===null||price>=min)&&(max===null||price<=max)&&
-(rate===null||r>=rate);
+return textMatch&&(!cat||p.category===cat)&&(min===null||price>=min)&&(max===null||price<=max)&&(rate===null||r>=rate);
 });
 }
-
 function renderSearch(){
-const list=filtered();
-const sort=$("sort").value;
+const list=filtered(),sort=$("sort").value;
 list.sort((a,b)=>{
-if(sort==="newest")return new Date(b.created_at)-new Date(a.created_at);
-if(sort==="oldest")return new Date(a.created_at)-new Date(b.created_at);
+if(sort==="newest")return new Date(b.created_at||0)-new Date(a.created_at||0);
+if(sort==="oldest")return new Date(a.created_at||0)-new Date(b.created_at||0);
 if(sort==="commission")return commission(b)-commission(a);
 if(sort==="rate")return Number(b.commission_rate)-Number(a.commission_rate);
 if(sort==="highPrice")return Number(b.price)-Number(a.price);
@@ -449,25 +428,262 @@ const target=$("searchResults");target.innerHTML="";
 if(!list.length){target.textContent="Aucun produit ne correspond à ces critères.";return;}
 list.forEach(p=>target.appendChild(makeProductCard(p)));
 }
-
 function renderSuggestions(){
 const target=$("suggestions");target.innerHTML="";
 if(!products.length){target.textContent="Ajoute des produits pour recevoir des suggestions.";return;}
 const best=[...products].sort((a,b)=>score(b)-score(a))[0];
-const p=document.createElement("p");
-p.textContent="🏆 Produit à surveiller : "+best.name+" — "+money(commission(best))+" estimés par vente.";
-target.appendChild(p);
-const cats={};
-products.forEach(item=>{
-const c=item.category||"Sans catégorie";
-cats[c]=(cats[c]||0)+1;
-});
+const p=document.createElement("p");p.textContent="🏆 Produit à surveiller : "+best.name+" — "+money(commission(best))+" estimés par vente.";target.appendChild(p);
+const cats={};products.forEach(item=>{const c=item.category||"Sans catégorie";cats[c]=(cats[c]||0)+1;});
 const top=Object.entries(cats).sort((a,b)=>b[1]-a[1])[0];
-const info=document.createElement("p");
-info.textContent="Catégorie la plus représentée : "+top[0]+" ("+top[1]+" produit(s)).";
-target.appendChild(info);
+const info=document.createElement("p");info.textContent="Catégorie la plus représentée : "+top[0]+" ("+top[1]+" produit(s)).";target.appendChild(info);
+}
+async function saveProduct(){
+const p=formData();if(!valid(p))return;
+$("saveBtn").disabled=true;
+try{
+let result;
+if(editingId){
+result=await db.from("affiliate_products").update(p).eq("id",editingId).eq("user_id",user.id);
+}else{
+result=await db.from("affiliate_products").insert({...p,user_id:user.id,source:"manual"});
+}
+if(result.error)throw result.error;
+msg("productMessage",editingId?"Produit modifié.":"Produit enregistré.");
+resetForm();await loadProducts();
+}catch(e){msg("productMessage","Enregistrement impossible : "+e.message,true);}
+finally{$("saveBtn").disabled=false;}
+}
+function editProduct(id){
+const p=products.find(x=>String(x.id)===String(id));if(!p)return;
+editingId=id;
+$("productName").value=p.name||"";
+$("category").value=p.category||"";
+$("price").value=p.price??"";
+$("rate").value=p.commission_rate??"";
+$("program").value=p.program||"";
+$("affiliateUrl").value=p.affiliate_url||"";
+$("notes").value=p.notes||"";
+$("formTitle").textContent="✏️ Modifier le produit";
+$("saveBtn").textContent="Enregistrer les modifications";
+$("cancelEditBtn").classList.remove("hidden");
+window.openTab("catalog");
+window.scrollTo({top:0,behavior:"smooth"});
+}
+async function deleteProduct(id){
+if(!confirm("Supprimer définitivement ce produit de ton catalogue ?"))return;
+try{
+const {error}=await db.from("affiliate_products").delete().eq("id",id).eq("user_id",user.id);
+if(error)throw error;
+await loadProducts();msg("productMessage","Produit supprimé.");
+}catch(e){msg("productMessage","Suppression impossible : "+e.message,true);}
+}
+function updateSocialProducts(){
+const select=$("socialProduct"),old=select.value;
+select.innerHTML='<option value="">Choisir un produit</option>';
+products.forEach(p=>{
+const o=document.createElement("option");o.value=p.id;o.textContent=p.name;select.appendChild(o);
+});
+if(products.some(p=>String(p.id)===old))select.value=old;
+}
+function renderPlatforms(){
+const q=$("platformSearch").value.trim().toLowerCase();
+const custom=JSON.parse(localStorage.getItem("affiliate_custom_platforms")||"[]");
+const target=$("platformList");target.innerHTML="";
+[...platforms,...custom].filter(p=>(p.name+" "+p.region).toLowerCase().includes(q)).forEach(p=>{
+const box=document.createElement("div");box.className="platform";
+const title=document.createElement("strong");title.textContent=p.name;box.appendChild(title);
+const info=document.createElement("p");info.className="muted";info.textContent=p.region||"Personnalisé";box.appendChild(info);
+const url=safeUrl(p.url);
+if(url){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ouvrir le site";box.appendChild(a);}
+target.appendChild(box);
+});
+}
+function extractProducts(data){
+let found=[];
+function walk(value,depth){
+if(!value||depth>8)return;
+if(Array.isArray(value)){value.forEach(x=>walk(x,depth+1));return;}
+if(typeof value!=="object")return;
+if(value.product_id&&(value.product_title||value.product_detail_url)){
+found.push(value);return;
+}
+Object.values(value).forEach(x=>walk(x,depth+1));
+}
+walk(data,0);
+return found;
+}
+function firstValue(obj,keys){
+for(const key of keys){if(obj[key]!==undefined&&obj[key]!==null&&obj[key]!=="")return obj[key];}
+return "";
+}
+function normalizeAliProduct(p){
+const price=Number(firstValue(p,["target_sale_price","app_sale_price","sale_price","target_app_sale_price"])||0);
+const rateRaw=String(firstValue(p,["commission_rate","commission"])||"").replace("%","");
+const rate=Number(rateRaw)||0;
+return{
+name:String(firstValue(p,["product_title","title","product_name"])||"Produit AliExpress"),
+category:"AliExpress",
+price,
+commission_rate:rate,
+program:"AliExpress Portals",
+affiliate_url:String(firstValue(p,["promotion_link","product_detail_url","product_url"])||""),
+notes:"Produit importé depuis la recherche AliExpress. ID : "+String(p.product_id||"")
+};
+}
+async function searchAliExpress(){
+const keywords=$("aliKeywords").value.trim();
+if(!keywords){msg("aliMessage","Saisis un mot-clé.",true);return;}
+const button=$("aliSearchBtn");button.disabled=true;msg("aliMessage","Recherche AliExpress en cours...");
+$("aliResults").innerHTML="";
+try{
+const body={action:"product_search",keywords,page_no:1,page_size:20};
+if($("aliMinPrice").value!=="")body.min_sale_price=$("aliMinPrice").value;
+if($("aliMaxPrice").value!=="")body.max_sale_price=$("aliMaxPrice").value;
+const {data,error}=await db.functions.invoke("ar-affiliate",{body});
+if(error)throw error;
+if(!data||data.success===false)throw new Error(data?.error||"La fonction AliExpress a retourné une erreur.");
+const raw=data.data||data;
+const items=extractProducts(raw);
+if(!items.length){
+msg("aliMessage","La fonction a répondu, mais aucun produit n'a été reconnu. Vérifie le résultat de l'API AliExpress.");
+return;
+}
+msg("aliMessage",items.length+" produit(s) reçu(s) depuis AliExpress.");
+items.forEach(item=>{
+const p=normalizeAliProduct(item);
+const box=document.createElement("div");box.className="product";
+const h=document.createElement("h3");h.textContent=p.name;box.appendChild(h);
+const details=document.createElement("p");details.textContent="Prix : "+money(p.price)+" · Commission : "+p.commission_rate+" %";box.appendChild(details);
+const url=safeUrl(p.affiliate_url);
+if(url){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Voir le produit";box.appendChild(a);}
+const add=document.createElement("button");add.textContent="Ajouter à mon catalogue";add.onclick=()=>addAliProduct(p,add);box.appendChild(add);
+$("aliResults").appendChild(box);
+});
+}catch(e){
+console.error(e);
+msg("aliMessage","Erreur AliExpress : "+(e.message||String(e)),true);
+}finally{button.disabled=false;}
+}
+async function addAliProduct(p,button){
+button.disabled=true;
+try{
+const {error}=await db.from("affiliate_products").insert({...p,user_id:user.id,source:"aliexpress"});
+if(error)throw error;
+await loadProducts();button.textContent="Ajouté ✓";
+}catch(e){button.disabled=false;msg("aliMessage","Ajout impossible : "+e.message,true);}
+}
+function generateSocial(){
+const p=products.find(x=>String(x.id)===$("socialProduct").value);
+if(!p){msg("socialMessage","Choisis d'abord un produit.",true);return;}
+const network=$("socialNetwork").value,style=$("socialStyle").value;
+const extra=$("socialExtra").value.trim();
+const url=p.affiliate_url||"";
+let text="";
+if(style==="short"){
+text="🔥 Découvre "+p.name+" !\nPrix : "+money(p.price)+"\n"+url;
+}else if(style==="informative"){
+text="🔎 À découvrir : "+p.name+"\n\nPrix indiqué : "+money(p.price)+"\nCatégorie : "+(p.category||"Non précisée")+"\n\n"+extra+"\n\nDécouvre le produit : "+url;
+}else if(style==="friendly"){
+text="Petit partage du jour 😊\n\nJ'ai repéré "+p.name+".\n"+(extra?extra+"\n":"")+"Si tu veux le découvrir, voici le lien :\n"+url;
+}else{
+text="🚀 À NE PAS MANQUER !\n\n"+p.name+"\n💰 Prix : "+money(p.price)+"\n✨ Une découverte à regarder de près !\n"+(extra?extra+"\n":"")+"\n👉 Découvre-le ici : "+url+"\n\n#bonsplans #shopping #decouverte";
+}
+$("socialOutput").value="["+network+"]\n\n"+text;
+msg("socialMessage","Publication préparée. Pense à signaler clairement les liens affiliés.");
 }
 
-async function saveProduct(){
-const p=formData();
-if(!valid(p))ret
+async function init(){
+try{
+const config=window.SUPABASE_CONFIG;
+if(!config||!config.url||!config.publishableKey){
+showAuth("Configuration Supabase introuvable. Vérifie supabase-config.js.");
+return;
+}
+if(!window.supabase||!window.supabase.createClient){
+showAuth("La bibliothèque Supabase n'a pas chargé. Recharge la page.");
+return;
+}
+db=window.supabase.createClient(config.url,config.publishableKey);
+$("loginBtn").onclick=async()=>{
+const email=$("email").value.trim(),password=$("password").value;
+if(!email||!password){msg("authMessage","Renseigne ton e-mail et ton mot de passe.",true);return;}
+$("loginBtn").disabled=true;
+try{
+const {data,error}=await db.auth.signInWithPassword({email,password});
+if(error)throw error;
+await enterApp(data.user);
+}catch(e){msg("authMessage","Connexion impossible : "+e.message,true);}
+finally{$("loginBtn").disabled=false;}
+};
+$("signupBtn").onclick=async()=>{
+const email=$("email").value.trim(),password=$("password").value;
+if(!email||!password){msg("authMessage","Renseigne ton e-mail et ton mot de passe.",true);return;}
+if(password.length<6){msg("authMessage","Le mot de passe doit contenir au moins 6 caractères.",true);return;}
+$("signupBtn").disabled=true;
+try{
+const {data,error}=await db.auth.signUp({email,password});
+if(error)throw error;
+if(data.session)await enterApp(data.user);
+else msg("authMessage","Compte créé. Vérifie tes e-mails si Supabase demande une confirmation.");
+}catch(e){msg("authMessage","Inscription impossible : "+e.message,true);}
+finally{$("signupBtn").disabled=false;}
+};
+const logout=async()=>{
+const {error}=await db.auth.signOut();
+if(error){alert("Déconnexion impossible : "+error.message);return;}
+user=null;products=[];showAuth("Tu es déconnecté.");
+};
+$("logoutBtn").onclick=logout;
+$("settingsLogout").onclick=logout;
+$("saveBtn").onclick=saveProduct;
+$("cancelEditBtn").onclick=resetForm;
+$("resetFilters").onclick=()=>{
+["search","minPrice","maxPrice","minRate"].forEach(id=>$(id).value="");
+$("categoryFilter").value="";$("sort").value="score";renderSearch();
+};
+["search","categoryFilter","minPrice","maxPrice","minRate","sort"].forEach(id=>{
+$(id).addEventListener("input",renderSearch);
+});
+$("aliSearchBtn").onclick=searchAliExpress;
+$("platformSearch").addEventListener("input",renderPlatforms);
+$("addPlatform").onclick=()=>{
+const name=$("newPlatformName").value.trim(),url=safeUrl($("newPlatformUrl").value.trim());
+if(!name||!url){msg("platformMessage","Indique un nom et une URL valide.",true);return;}
+const custom=JSON.parse(localStorage.getItem("affiliate_custom_platforms")||"[]");
+custom.push({name,url,region:"Personnalisé"});
+localStorage.setItem("affiliate_custom_platforms",JSON.stringify(custom));
+$("newPlatformName").value="";$("newPlatformUrl").value="";
+renderPlatforms();msg("platformMessage","Plateforme ajoutée.");
+};
+$("generateSocial").onclick=generateSocial;
+$("copySocial").onclick=async()=>{
+if(!$("socialOutput").value){msg("socialMessage","Aucune publication à copier.",true);return;}
+try{await navigator.clipboard.writeText($("socialOutput").value);msg("socialMessage","Publication copiée.");}
+catch(e){$("socialOutput").select();msg("socialMessage","Sélectionne le texte puis copie-le.");}
+};
+$("savePlan").onclick=()=>{
+localStorage.setItem("affiliate_content_plan",$("contentPlan").value);
+msg("planMessage","Planning enregistré sur cet appareil.");
+};
+$("contentPlan").value=localStorage.getItem("affiliate_content_plan")||"";
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>window.openTab(b.dataset.tab));
+document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>window.openTab(b.dataset.open));
+renderPlatforms();
+const {data,error}=await db.auth.getSession();
+if(error)throw error;
+if(data.session)await enterApp(data.session.user);
+else showAuth("Connecte-toi pour accéder à ton espace.");
+db.auth.onAuthStateChange((event,session)=>{
+if(session&&session.user&&!user){setTimeout(()=>enterApp(session.user),0);}
+if(!session&&user){user=null;products=[];showAuth("Session terminée. Reconnecte-toi.");}
+});
+}catch(e){
+console.error(e);
+showAuth("Initialisation impossible : "+e.message);
+}
+}
+init();
+})();
+</script>
+</body>
+</html>
