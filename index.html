@@ -3,49 +3,50 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Affiliate AI Bot</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Affiliate AI Bot V8</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:18px;background:#101827;color:#f4f6fb;font-family:Arial,sans-serif}
-main{max-width:900px;margin:auto}
-.card{background:#1d293b;padding:18px;border-radius:14px;margin:14px 0}
+body{margin:0;padding:16px;background:#101827;color:#f4f6fb;font-family:Arial,sans-serif}
+main{max-width:950px;margin:auto}
+.card{background:#1d293b;padding:17px;border-radius:13px;margin:14px 0}
 h1{font-size:25px}h2{font-size:19px}
-input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #43516a;border-radius:8px;background:#101827;color:white;font-size:15px}
-button{padding:11px 15px;border:0;border-radius:8px;background:#3985f6;color:white;font-weight:bold;margin:5px 3px;cursor:pointer}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #43516a;border-radius:8px;background:#101827;color:white;font-size:15px}
+button{padding:11px 14px;border:0;border-radius:8px;background:#3985f6;color:white;font-weight:bold;margin:5px 3px;cursor:pointer}
 button.secondary{background:#475569}
 button.danger{background:#d94848}
-.muted{color:#aab7ca;font-size:13px}
 .hidden{display:none!important}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
-.stat{background:#26364d;padding:14px;border-radius:10px}
+.muted{color:#aab7ca;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:#26364d;padding:13px;border-radius:10px}
 .stat strong{display:block;font-size:21px;margin-top:8px}
 .product{border:1px solid #40516a;padding:14px;border-radius:10px;margin:10px 0}
 .actions{display:flex;flex-wrap:wrap;gap:4px}
-#authMessage,#productMessage{margin-top:10px;overflow-wrap:anywhere}
+.score{display:inline-block;background:#245b46;padding:5px 9px;border-radius:7px;font-size:12px;margin:5px 0}
+.warning{background:#594323}
+.good{color:#7ee0aa}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
 </style>
 </head>
 <body>
 <main>
-<h1>🤖 Affiliate AI Bot</h1>
-<p class="muted">Ton assistant de gestion d'affiliation</p>
+<h1>🤖 Affiliate AI Bot V8</h1>
+<p class="muted">Recherche intelligente et analyse de ton catalogue affilié</p>
 
 <section id="auth" class="card">
-<h2>Connexion à ton compte</h2>
-<input id="email" type="email" placeholder="Ton adresse e-mail" autocomplete="email">
-<input id="password" type="password" placeholder="Mot de passe" autocomplete="current-password">
-<button type="button" id="loginBtn">Se connecter</button>
-<button type="button" id="signupBtn" class="secondary">Créer un compte</button>
+<h2>Connexion</h2>
+<input id="email" type="email" placeholder="Adresse e-mail">
+<input id="password" type="password" placeholder="Mot de passe">
+<button id="loginBtn" type="button">Se connecter</button>
+<button id="signupBtn" type="button" class="secondary">Créer un compte</button>
 <p id="authMessage" class="muted">Chargement...</p>
 </section>
 
 <section id="app" class="hidden">
 <div class="card">
-<div class="actions">
-<button type="button" id="logoutBtn" class="secondary">Déconnexion</button>
-</div>
+<button id="logoutBtn" class="secondary" type="button">Déconnexion</button>
 <h2>📊 Tableau de bord</h2>
 <div class="grid">
 <div class="stat">Produits<strong id="statCount">0</strong></div>
@@ -57,46 +58,57 @@ button.danger{background:#d94848}
 </div>
 
 <div class="card">
-<h2 id="formTitle">➕ Ajouter un produit</h2>
+<h2>➕ Ajouter un produit</h2>
 <input id="productName" placeholder="Nom du produit">
 <input id="category" placeholder="Catégorie">
 <input id="price" type="number" min="0" step="0.01" placeholder="Prix en euros">
 <input id="rate" type="number" min="0" max="100" step="0.01" placeholder="Commission en %">
 <input id="program" placeholder="Programme partenaire">
 <input id="affiliateUrl" placeholder="Lien affilié">
-<textarea id="notes" placeholder="Notes"></textarea>
-<button type="button" id="saveBtn">Enregistrer le produit</button>
-<button type="button" id="cancelEditBtn" class="secondary hidden">Annuler la modification</button>
+<textarea id="notes" placeholder="Mots-clés et notes sur le produit"></textarea>
+<button id="saveBtn" type="button">Enregistrer le produit</button>
+<button id="cancelEditBtn" class="secondary hidden" type="button">Annuler</button>
 <p id="productMessage" class="muted"></p>
 </div>
 
 <div class="card">
-<h2>📦 Mon catalogue</h2>
-<input id="search" placeholder="Rechercher un produit, une catégorie, un programme...">
+<h2>🔎 Recherche intelligente</h2>
+<input id="search" placeholder="Ex : montre connectée, sport, Amazon, maison...">
+<p class="muted">Recherche dans le nom, la catégorie, le programme et les notes. Plusieurs mots-clés sont acceptés.</p>
+
+<h2>Filtres combinés</h2>
+<div class="filters">
+<select id="categoryFilter"><option value="">Toutes les catégories</option></select>
+<input id="minPrice" type="number" min="0" placeholder="Prix minimum €">
+<input id="maxPrice" type="number" min="0" placeholder="Prix maximum €">
+<input id="minRate" type="number" min="0" max="100" placeholder="Commission min %">
+</div>
 <select id="sort">
+<option value="score">Meilleures opportunités</option>
 <option value="newest">Plus récents</option>
 <option value="oldest">Plus anciens</option>
-<option value="highCommission">Commission la plus élevée</option>
-<option value="lowCommission">Commission la plus basse</option>
+<option value="commission">Commission estimée la plus élevée</option>
+<option value="rate">Taux de commission le plus élevé</option>
 <option value="highPrice">Prix le plus élevé</option>
 <option value="lowPrice">Prix le plus bas</option>
 </select>
+<button id="resetFilters" class="secondary" type="button">Réinitialiser les filtres</button>
+<p id="resultCount" class="muted"></p>
 <div id="products"></div>
 </div>
 
 <div class="card">
-<h2>✍️ Générateur de campagne</h2>
-<input id="campaignProduct" placeholder="Nom du produit à promouvoir">
-<textarea id="campaignDetails" placeholder="Avantages du produit, public visé..."></textarea>
-<button type="button" id="generateBtn">Générer un texte</button>
-<textarea id="campaignOutput" placeholder="Ton texte apparaîtra ici"></textarea>
-<button type="button" id="copyBtn" class="secondary">Copier le texte</button>
+<h2>💡 Suggestions et opportunités</h2>
+<div id="suggestions"></div>
 </div>
 
 <div class="card">
-<h2>🤝 Programmes partenaires</h2>
-<p class="muted">Les programmes utilisés dans tes produits apparaissent dans le tableau de bord. La connexion automatique aux plateformes partenaires n'est pas encore intégrée.</p>
-<div id="partnerList"></div>
+<h2>✍️ Générateur de campagne</h2>
+<input id="campaignProduct" placeholder="Nom du produit">
+<textarea id="campaignDetails" placeholder="Avantages et public cible"></textarea>
+<button id="generateBtn" type="button">Générer un texte promotionnel</button>
+<textarea id="campaignOutput" placeholder="Ton texte apparaîtra ici"></textarea>
+<button id="copyBtn" class="secondary" type="button">Copier le texte</button>
 </div>
 </section>
 </main>
@@ -104,317 +116,282 @@ button.danger{background:#d94848}
 <script>
 (function(){
 "use strict";
+const $=id=>document.getElementById(id);
+let db=null,user=null,products=[],editingId=null;
 
-const $ = id => document.getElementById(id);
-let db = null;
-let currentUser = null;
-let products = [];
-let editingId = null;
-
-function message(id,text,error){
-  const node=$(id);
-  if(node){
-    node.textContent=text;
-    node.style.color=error?"#ff8b8b":"#aab7ca";
-  }
+function msg(id,t,error=false){
+$(id).textContent=t;
+$(id).style.color=error?"#ff9292":"#aab7ca";
 }
 function money(n){
-  return Number(n||0).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+return Number(n||0).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+}
+function commission(p){
+return Number(p.price||0)*Number(p.commission_rate||0)/100;
+}
+function score(p){
+const c=commission(p);
+const rate=Number(p.commission_rate||0);
+const price=Number(p.price||0);
+return Math.round(Math.min(100,c/5*45+rate/100*35+Math.min(price/500,1)*20));
 }
 function showAuth(){
-  $("auth").classList.remove("hidden");
-  $("app").classList.add("hidden");
+$("auth").classList.remove("hidden");
+$("app").classList.add("hidden");
 }
 function showApp(){
-  $("auth").classList.add("hidden");
-  $("app").classList.remove("hidden");
+$("auth").classList.add("hidden");
+$("app").classList.remove("hidden");
 }
 function resetForm(){
-  editingId=null;
-  ["productName","category","price","rate","program","affiliateUrl","notes"].forEach(id=>$(id).value="");
-  $("formTitle").textContent="➕ Ajouter un produit";
-  $("saveBtn").textContent="Enregistrer le produit";
-  $("cancelEditBtn").classList.add("hidden");
+editingId=null;
+["productName","category","price","rate","program","affiliateUrl","notes"].forEach(x=>$(x).value="");
+$("saveBtn").textContent="Enregistrer le produit";
+$("cancelEditBtn").classList.add("hidden");
 }
-function getForm(){
-  return {
-    name:$("productName").value.trim(),
-    category:$("category").value.trim(),
-    price:Number($("price").value||0),
-    commission_rate:Number($("rate").value||0),
-    program:$("program").value.trim(),
-    affiliate_url:$("affiliateUrl").value.trim(),
-    notes:$("notes").value.trim()
-  };
+function formData(){
+return {
+name:$("productName").value.trim(),
+category:$("category").value.trim(),
+price:Number($("price").value||0),
+commission_rate:Number($("rate").value||0),
+program:$("program").value.trim(),
+affiliate_url:$("affiliateUrl").value.trim(),
+notes:$("notes").value.trim()
+};
 }
-function validForm(p){
-  if(!p.name){message("productMessage","Entre le nom du produit.",true);return false;}
-  if(p.price<0||!Number.isFinite(p.price)){message("productMessage","Le prix doit être positif.",true);return false;}
-  if(p.commission_rate<0||p.commission_rate>100||!Number.isFinite(p.commission_rate)){
-    message("productMessage","La commission doit être entre 0 et 100 %.",true);return false;
-  }
-  return true;
+function valid(p){
+if(!p.name){msg("productMessage","Le nom du produit est obligatoire.",true);return false;}
+if(!Number.isFinite(p.price)||p.price<0){msg("productMessage","Prix invalide.",true);return false;}
+if(!Number.isFinite(p.commission_rate)||p.commission_rate<0||p.commission_rate>100){msg("productMessage","Commission entre 0 et 100 %.",true);return false;}
+return true;
 }
-
 async function loadProducts(){
-  message("productMessage","Chargement des produits...");
-  const {data,error}=await db.from("affiliate_products")
-    .select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
-  if(error){
-    message("productMessage","Erreur de chargement : "+error.message,true);
-    return;
-  }
-  products=data||[];
-  render();
-  message("productMessage","");
+msg("productMessage","Chargement...");
+const {data,error}=await db.from("affiliate_products").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
+if(error){msg("productMessage","Erreur : "+error.message,true);return;}
+products=data||[];
+updateCategories();
+render();
+msg("productMessage","");
 }
-
+function updateCategories(){
+const old=$("categoryFilter").value;
+const cats=[...new Set(products.map(p=>(p.category||"").trim()).filter(Boolean))].sort();
+$("categoryFilter").innerHTML='<option value="">Toutes les catégories</option>';
+cats.forEach(c=>{
+const o=document.createElement("option");o.value=c;o.textContent=c;$("categoryFilter").appendChild(o);
+});
+if(cats.includes(old))$("categoryFilter").value=old;
+}
+function matchesSearch(p,q){
+if(!q)return true;
+const fields=[p.name,p.category,p.program,p.notes].join(" ").toLowerCase();
+return q.split(/\s+/).filter(Boolean).every(word=>fields.includes(word));
+}
+function filtered(){
+const q=$("search").value.trim().toLowerCase();
+const cat=$("categoryFilter").value;
+const min=$("minPrice").value===""?null:Number($("minPrice").value);
+const max=$("maxPrice").value===""?null:Number($("maxPrice").value);
+const rate=$("minRate").value===""?null:Number($("minRate").value);
+return products.filter(p=>{
+const price=Number(p.price||0),r=Number(p.commission_rate||0);
+return matchesSearch(p,q)&&(!cat||p.category===cat)&&
+(min===null||price>=min)&&(max===null||price<=max)&&
+(rate===null||r>=rate);
+});
+}
 function render(){
-  const q=$("search").value.trim().toLowerCase();
-  const sort=$("sort").value;
-  let list=products.filter(p=>
-    [p.name,p.category,p.program,p.notes].some(v=>(v||"").toLowerCase().includes(q))
-  );
-  list.sort((a,b)=>{
-    if(sort==="oldest")return new Date(a.created_at)-new Date(b.created_at);
-    if(sort==="highCommission")return b.price*b.commission_rate-a.price*a.commission_rate;
-    if(sort==="lowCommission")return a.price*a.commission_rate-b.price*b.commission_rate;
-    if(sort==="highPrice")return b.price-a.price;
-    if(sort==="lowPrice")return a.price-b.price;
-    return new Date(b.created_at)-new Date(a.created_at);
-  });
-
-  $("products").innerHTML="";
-  if(!list.length){
-    $("products").textContent=q?"Aucun produit ne correspond à ta recherche.":"Aucun produit enregistré pour le moment.";
-  }
-  list.forEach(p=>{
-    const item=document.createElement("div");
-    item.className="product";
-    const title=document.createElement("h3");
-    title.textContent=p.name;
-    item.appendChild(title);
-    const details=document.createElement("p");
-    details.textContent=(p.category||"Sans catégorie")+" · "+money(p.price)+" · Commission "+Number(p.commission_rate||0)+" %";
-    item.appendChild(details);
-    const program=document.createElement("p");
-    program.className="muted";
-    program.textContent="Programme : "+(p.program||"Non renseigné")+" | Commission estimée : "+money(Number(p.price)*Number(p.commission_rate)/100);
-    item.appendChild(program);
-    if(p.affiliate_url){
-      const link=document.createElement("a");
-      link.href=p.affiliate_url;
-      link.textContent="Ouvrir le lien affilié";
-      link.target="_blank";
-      link.rel="noopener noreferrer";
-      item.appendChild(link);
-    }
-    if(p.notes){
-      const note=document.createElement("p");
-      note.textContent=p.notes;
-      item.appendChild(note);
-    }
-    const actions=document.createElement("div");
-    actions.className="actions";
-    const edit=document.createElement("button");
-    edit.type="button";edit.textContent="Modifier";
-    edit.className="secondary";
-    edit.addEventListener("click",()=>editProduct(p.id));
-    const del=document.createElement("button");
-    del.type="button";del.textContent="Supprimer";del.className="danger";
-    del.addEventListener("click",()=>deleteProduct(p.id));
-    actions.append(edit,del);
-    item.appendChild(actions);
-    $("products").appendChild(item);
-  });
-  renderStats();
+let list=filtered();
+const sort=$("sort").value;
+list.sort((a,b)=>{
+if(sort==="newest")return new Date(b.created_at)-new Date(a.created_at);
+if(sort==="oldest")return new Date(a.created_at)-new Date(b.created_at);
+if(sort==="commission")return commission(b)-commission(a);
+if(sort==="rate")return Number(b.commission_rate)-Number(a.commission_rate);
+if(sort==="highPrice")return Number(b.price)-Number(a.price);
+if(sort==="lowPrice")return Number(a.price)-Number(b.price);
+return score(b)-score(a);
+});
+$("resultCount").textContent=list.length+" produit(s) affiché(s) sur "+products.length;
+$("products").innerHTML="";
+if(!list.length){
+$("products").textContent="Aucun produit ne correspond à ces critères.";
 }
-
+list.forEach(p=>{
+const box=document.createElement("div");box.className="product";
+const h=document.createElement("h3");h.textContent=p.name;box.appendChild(h);
+const d=document.createElement("p");d.textContent=(p.category||"Sans catégorie")+" · "+money(p.price);box.appendChild(d);
+const c=document.createElement("p");c.textContent="Commission : "+Number(p.commission_rate||0)+" % · Gain estimé par vente : "+money(commission(p));box.appendChild(c);
+const s=document.createElement("span");s.className="score";s.textContent="Score opportunité : "+score(p)+"/100";box.appendChild(s);
+if(p.program){const pr=document.createElement("p");pr.className="muted";pr.textContent="Programme : "+p.program;box.appendChild(pr);}
+if(p.notes){const n=document.createElement("p");n.textContent=p.notes;box.appendChild(n);}
+if(p.affiliate_url){
+try{
+const u=new URL(p.affiliate_url);
+if(u.protocol==="https:"||u.protocol==="http:"){
+const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ouvrir le lien affilié";box.appendChild(a);
+}
+}catch(e){}
+}
+const actions=document.createElement("div");actions.className="actions";
+const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="Modifier";edit.onclick=()=>editProduct(p.id);
+const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="Supprimer";del.onclick=()=>deleteProduct(p.id);
+actions.append(edit,del);box.appendChild(actions);
+$("products").appendChild(box);
+});
+renderStats();
+renderSuggestions();
+}
 function renderStats(){
-  const count=products.length;
-  const value=products.reduce((s,p)=>s+Number(p.price||0),0);
-  const commission=products.reduce((s,p)=>s+Number(p.price||0)*Number(p.commission_rate||0)/100,0);
-  const average=count?products.reduce((s,p)=>s+Number(p.commission_rate||0),0)/count:0;
-  $("statCount").textContent=count;
-  $("statValue").textContent=money(value);
-  $("statCommission").textContent=money(commission);
-  $("statAverage").textContent=average.toFixed(1)+" %";
-
-  const programs={};
-  products.forEach(p=>{
-    const name=p.program||"Non renseigné";
-    programs[name]=(programs[name]||0)+1;
-  });
-  $("programStats").textContent="Produits par programme : "+
-    (Object.entries(programs).map(([k,v])=>k+" ("+v+")").join(" · ")||"Aucun");
-  $("partnerList").textContent=Object.entries(programs).map(([k,v])=>k+" : "+v+" produit(s)").join(" | ")||"Aucun programme renseigné.";
+const count=products.length;
+const value=products.reduce((s,p)=>s+Number(p.price||0),0);
+const total=products.reduce((s,p)=>s+commission(p),0);
+const avg=count?products.reduce((s,p)=>s+Number(p.commission_rate||0),0)/count:0;
+$("statCount").textContent=count;
+$("statValue").textContent=money(value);
+$("statCommission").textContent=money(total);
+$("statAverage").textContent=avg.toFixed(1)+" %";
+const groups={};
+products.forEach(p=>{const k=p.program||"Non renseigné";groups[k]=(groups[k]||0)+1;});
+$("programStats").textContent="Programmes : "+(Object.entries(groups).map(([k,v])=>k+" ("+v+")").join(" · ")||"Aucun");
 }
-
+function renderSuggestions(){
+const target=$("suggestions");target.innerHTML="";
+if(!products.length){target.textContent="Ajoute des produits pour obtenir des suggestions.";return;}
+const sorted=[...products].sort((a,b)=>score(b)-score(a));
+const best=sorted[0];
+const p=document.createElement("p");
+p.innerHTML="<strong>🏆 Produit à surveiller :</strong> ";
+p.appendChild(document.createTextNode(best.name+" — score "+score(best)+"/100, commission estimée "+money(commission(best))+" par vente."));
+target.appendChild(p);
+const categories={};
+products.forEach(x=>{const c=x.category||"Sans catégorie";categories[c]=(categories[c]||0)+1;});
+const top=Object.entries(categories).sort((a,b)=>b[1]-a[1])[0];
+const cat=document.createElement("p");
+cat.textContent="📂 Catégorie la plus représentée : "+top[0]+" ("+top[1]+" produit(s)).";
+target.appendChild(cat);
+const weak=products.filter(x=>!x.affiliate_url);
+if(weak.length){
+const w=document.createElement("p");w.className="warning";
+w.textContent="⚠️ "+weak.length+" produit(s) n'ont pas encore de lien affilié renseigné.";
+target.appendChild(w);
+}
+const low=products.filter(x=>Number(x.commission_rate||0)===0);
+if(low.length){
+const l=document.createElement("p");l.textContent="💡 "+low.length+" produit(s) ont un taux de commission à 0 %. Vérifie les informations du programme.";
+target.appendChild(l);
+}
+const note=document.createElement("p");note.className="muted";
+note.textContent="Le score est un indicateur interne basé sur le prix et la commission. Il ne mesure pas la demande réelle ni les ventes.";
+target.appendChild(note);
+}
 async function saveProduct(){
-  const p=getForm();
-  if(!validForm(p))return;
-  $("saveBtn").disabled=true;
-  message("productMessage","Enregistrement...");
-  try{
-    let result;
-    if(editingId){
-      result=await db.from("affiliate_products").update(p)
-        .eq("id",editingId).eq("user_id",currentUser.id).select();
-    }else{
-      result=await db.from("affiliate_products")
-        .insert({...p,user_id:currentUser.id}).select();
-    }
-    if(result.error)throw result.error;
-    if(editingId&&(!result.data||!result.data.length)){
-      throw new Error("Aucune ligne modifiée. Vérifie les droits d'accès.");
-    }
-    message("productMessage","Produit enregistré avec succès.");
-    resetForm();
-    await loadProducts();
-  }catch(e){
-    message("productMessage","Erreur : "+e.message,true);
-  }finally{
-    $("saveBtn").disabled=false;
-  }
+const p=formData();if(!valid(p))return;
+$("saveBtn").disabled=true;
+try{
+let r;
+if(editingId){
+r=await db.from("affiliate_products").update(p).eq("id",editingId).eq("user_id",user.id).select();
+}else{
+r=await db.from("affiliate_products").insert({...p,user_id:user.id}).select();
 }
-
+if(r.error)throw r.error;
+if(editingId&&(!r.data||!r.data.length))throw new Error("Aucun produit modifié.");
+resetForm();await loadProducts();msg("productMessage","Produit enregistré.");
+}catch(e){msg("productMessage","Erreur : "+e.message,true);}
+finally{$("saveBtn").disabled=false;}
+}
 function editProduct(id){
-  const p=products.find(x=>x.id===id);
-  if(!p)return;
-  editingId=id;
-  $("productName").value=p.name||"";
-  $("category").value=p.category||"";
-  $("price").value=p.price||0;
-  $("rate").value=p.commission_rate||0;
-  $("program").value=p.program||"";
-  $("affiliateUrl").value=p.affiliate_url||"";
-  $("notes").value=p.notes||"";
-  $("formTitle").textContent="✏️ Modifier le produit";
-  $("saveBtn").textContent="Enregistrer les modifications";
-  $("cancelEditBtn").classList.remove("hidden");
-  window.scrollTo({top:0,behavior:"smooth"});
+const p=products.find(x=>x.id===id);if(!p)return;
+editingId=id;
+$("productName").value=p.name||"";
+$("category").value=p.category||"";
+$("price").value=p.price||0;
+$("rate").value=p.commission_rate||0;
+$("program").value=p.program||"";
+$("affiliateUrl").value=p.affiliate_url||"";
+$("notes").value=p.notes||"";
+$("saveBtn").textContent="Enregistrer les modifications";
+$("cancelEditBtn").classList.remove("hidden");
+window.scrollTo({top:0,behavior:"smooth"});
 }
-
 async function deleteProduct(id){
-  const p=products.find(x=>x.id===id);
-  if(!p)return;
-  if(!confirm('Supprimer le produit "'+p.name+'" ?'))return;
-  message("productMessage","Suppression en cours...");
-  try{
-    const {data,error}=await db.from("affiliate_products")
-      .delete().eq("id",id).eq("user_id",currentUser.id).select("id");
-    if(error)throw error;
-    if(!data||!data.length)throw new Error("Aucun produit supprimé. Vérifie les autorisations Supabase.");
-    await loadProducts();
-    message("productMessage","Produit supprimé.");
-  }catch(e){
-    message("productMessage","Erreur de suppression : "+e.message,true);
-  }
+const p=products.find(x=>x.id===id);if(!p)return;
+if(!confirm("Supprimer "+p.name+" ?"))return;
+try{
+const {data,error}=await db.from("affiliate_products").delete().eq("id",id).eq("user_id",user.id).select("id");
+if(error)throw error;
+if(!data||!data.length)throw new Error("Aucun produit supprimé. Vérifie les autorisations.");
+await loadProducts();msg("productMessage","Produit supprimé.");
+}catch(e){msg("productMessage","Erreur de suppression : "+e.message,true);}
 }
-
 async function login(){
-  const email=$("email").value.trim();
-  const password=$("password").value;
-  if(!email||!password){message("authMessage","Entre ton e-mail et ton mot de passe.",true);return;}
-  $("loginBtn").disabled=true;
-  message("authMessage","Connexion en cours...");
-  try{
-    const {data,error}=await db.auth.signInWithPassword({email,password});
-    if(error)throw error;
-    currentUser=data.user;
-    showApp();
-    await loadProducts();
-  }catch(e){
-    message("authMessage","Connexion impossible : "+e.message,true);
-  }finally{
-    $("loginBtn").disabled=false;
-  }
+const email=$("email").value.trim(),password=$("password").value;
+if(!email||!password){msg("authMessage","Entre ton e-mail et ton mot de passe.",true);return;}
+$("loginBtn").disabled=true;msg("authMessage","Connexion...");
+try{
+const {data,error}=await db.auth.signInWithPassword({email,password});
+if(error)throw error;
+user=data.user;showApp();await loadProducts();
+}catch(e){msg("authMessage",e.message,true);}
+finally{$("loginBtn").disabled=false;}
 }
-
 async function signup(){
-  const email=$("email").value.trim();
-  const password=$("password").value;
-  if(!email||!password){message("authMessage","Entre ton e-mail et un mot de passe.",true);return;}
-  if(password.length<6){message("authMessage","Le mot de passe doit contenir au moins 6 caractères.",true);return;}
-  $("signupBtn").disabled=true;
-  message("authMessage","Création du compte...");
-  try{
-    const {data,error}=await db.auth.signUp({email,password});
-    if(error)throw error;
-    if(data.session){
-      currentUser=data.user;
-      showApp();
-      await loadProducts();
-    }else{
-      message("authMessage","Compte créé. Vérifie ta boîte mail pour confirmer ton adresse.");
-    }
-  }catch(e){
-    message("authMessage","Création impossible : "+e.message,true);
-  }finally{
-    $("signupBtn").disabled=false;
-  }
+const email=$("email").value.trim(),password=$("password").value;
+if(!email||password.length<6){msg("authMessage","Entre un e-mail et un mot de passe de 6 caractères minimum.",true);return;}
+$("signupBtn").disabled=true;
+try{
+const {data,error}=await db.auth.signUp({email,password});
+if(error)throw error;
+if(data.session){user=data.user;showApp();await loadProducts();}
+else msg("authMessage","Compte créé. Vérifie tes e-mails pour confirmer ton adresse.");
+}catch(e){msg("authMessage",e.message,true);}
+finally{$("signupBtn").disabled=false;}
 }
-
 async function logout(){
-  const {error}=await db.auth.signOut();
-  if(error){message("productMessage",error.message,true);return;}
-  currentUser=null;
-  products=[];
-  showAuth();
+const {error}=await db.auth.signOut();
+if(error){msg("productMessage",error.message,true);return;}
+user=null;products=[];showAuth();
 }
-
-function generateCampaign(){
-  const name=$("campaignProduct").value.trim();
-  const details=$("campaignDetails").value.trim();
-  if(!name){$("campaignOutput").value="Entre d'abord le nom du produit.";return;}
-  $("campaignOutput").value="✨ Découvrez "+name+" !\n\n"+
-    (details?details+"\n\n":"")+"Un produit à découvrir dès maintenant. Consultez le lien pour en savoir plus !\n\n#promotion #bonsplans";
+function resetFilters(){
+["search","minPrice","maxPrice","minRate"].forEach(id=>$(id).value="");
+$("categoryFilter").value="";
+$("sort").value="score";render();
 }
-
+function campaign(){
+const name=$("campaignProduct").value.trim();
+const details=$("campaignDetails").value.trim();
+if(!name){$("campaignOutput").value="Entre le nom du produit.";return;}
+$("campaignOutput").value="✨ Découvrez "+name+" !\n\n"+(details?details+"\n\n":"")+"Découvrez ses avantages et consultez le lien pour en savoir plus !\n\n#bonsplans #decouverte";
+}
 async function init(){
-  try{
-    if(!window.supabase){
-      message("authMessage","La bibliothèque Supabase ne se charge pas. Vérifie ta connexion internet puis recharge la page.",true);
-      return;
-    }
-    const config=window.SUPABASE_CONFIG;
-    if(!config||!config.url||!config.publishableKey){
-      message("authMessage","Configuration Supabase introuvable. Vérifie que supabase-config.js est bien présent.",true);
-      return;
-    }
-    db=window.supabase.createClient(config.url,config.publishableKey);
-
-    $("loginBtn").addEventListener("click",login);
-    $("signupBtn").addEventListener("click",signup);
-    $("logoutBtn").addEventListener("click",logout);
-    $("saveBtn").addEventListener("click",saveProduct);
-    $("cancelEditBtn").addEventListener("click",resetForm);
-    $("search").addEventListener("input",render);
-    $("sort").addEventListener("change",render);
-    $("generateBtn").addEventListener("click",generateCampaign);
-    $("copyBtn").addEventListener("click",async()=>{
-      try{
-        await navigator.clipboard.writeText($("campaignOutput").value);
-        $("copyBtn").textContent="Copié !";
-      }catch(e){
-        $("campaignOutput").select();
-        message("productMessage","Sélectionne le texte puis copie-le.");
-      }
-    });
-
-    message("authMessage","Prêt. Tu peux te connecter.");
-    const {data,error}=await db.auth.getSession();
-    if(error)throw error;
-    if(data.session){
-      currentUser=data.session.user;
-      showApp();
-      await loadProducts();
-    }
-  }catch(e){
-    message("authMessage","Erreur au démarrage : "+(e.message||e),true);
-  }
+try{
+if(!window.supabase)throw new Error("Bibliothèque Supabase indisponible.");
+const config=window.SUPABASE_CONFIG;
+if(!config||!config.url||!config.publishableKey)throw new Error("Configuration Supabase introuvable.");
+db=window.supabase.createClient(config.url,config.publishableKey);
+$("loginBtn").onclick=login;
+$("signupBtn").onclick=signup;
+$("logoutBtn").onclick=logout;
+$("saveBtn").onclick=saveProduct;
+$("cancelEditBtn").onclick=resetForm;
+["search","categoryFilter","minPrice","maxPrice","minRate","sort"].forEach(id=>{
+$(id).addEventListener(id==="search"?"input":"change",render);
+});
+$("resetFilters").onclick=resetFilters;
+$("generateBtn").onclick=campaign;
+$("copyBtn").onclick=async()=>{
+try{await navigator.clipboard.writeText($("campaignOutput").value);$("copyBtn").textContent="Copié !";}
+catch(e){$("campaignOutput").select();msg("productMessage","Sélectionne le texte pour le copier.");}
+};
+msg("authMessage","Prêt. Tu peux te connecter.");
+const {data,error}=await db.auth.getSession();
+if(error)throw error;
+if(data.session){user=data.session.user;showApp();await loadProducts();}
+}catch(e){msg("authMessage","Erreur de démarrage : "+e.message,true);}
 }
-
 init();
 })();
 </script>
