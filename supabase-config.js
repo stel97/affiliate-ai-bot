@@ -1,5 +1,5 @@
 const SUPABASE_CONFIG = {
-  url: "https://stel97.github.io/affiliate-ai-bot/",
+  url: "https://ooqpojtuunxvcrmgrgpl.supabase.co",
   publishableKey: "sb_publishable_4bmXpSSRPUrBTLTnvblldQ_-GIcYu-q"
 };
 
