@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Affiliate AI Bot V13</title>
+<title>Affiliate AI Bot V14</title>
 <style>
 :root{--bg:#070b18;--c:#101830;--l:#26345c;--t:#edf1ff;--m:#96a3c7;--r:#e63950}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px system-ui,sans-serif;padding:14px 14px 90px}
@@ -19,7 +19,7 @@ small,.m{color:var(--m)}#msg{position:sticky;top:0;z-index:2;background:#3a1530;
 </head>
 <body>
 <main>
-<h1>Affiliate AI Bot V13</h1>
+<h1>Affiliate AI Bot V14</h1>
 <div id="msg" class="card" role="status">Chargement de l’application…</div>
 
 <form id="auth" class="card" hidden>
@@ -29,6 +29,8 @@ small,.m{color:var(--m)}#msg{position:sticky;top:0;z-index:2;background:#3a1530;
 <button id="login">Se connecter</button>
 <button id="signup" type="button" class="s">Créer un compte</button>
 </form>
+<button id="keytest" class="s">Diagnostiquer la clé Supabase</button>
+<div id="keyinfo" class="card" style="white-space:pre-line" hidden></div>
 <button id="retry" class="s" hidden onclick="location.reload()">Réessayer</button>
 
 <div id="app" hidden>
@@ -73,7 +75,7 @@ var boot=setTimeout(function(){document.getElementById('msg').textContent='Le ch
 window.onerror=function(m){var e=document.getElementById('msg');e.hidden=false;e.textContent='Erreur : '+m};
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="supabase-config.js"></script>
+<script src="supabase-config.js?v=14"></script>
 <script>
 (function(){
 'use strict';
@@ -95,7 +97,7 @@ async function netFetch(input,init){
 function say(t){$('msg').textContent=t||'';$('msg').hidden=!t}
 function limit(p){return Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('délai dépassé')),10000))])}
 async function run(q){const r=await limit(q);if(r.error)throw r.error;return r}
-const guard=f=>async e=>{if(e)e.preventDefault();try{await f(e)}catch(x){say('Erreur : '+x.message)}};
+const guard=f=>async e=>{if(e)e.preventDefault();try{await f(e)}catch(x){say('Erreur : '+x.message);if(/api key/i.test(x.message))await keyTest()}};
 function store(k,v){const key='aab_'+k+'_'+(user?user.id:'');try{if(v===undefined)return JSON.parse(localStorage.getItem(key));localStorage.setItem(key,JSON.stringify(v))}catch(_){if(v!==undefined)say('Stockage local indisponible.')}return null}
 
 const tabs={home:'Accueil',products:'Produits',search:'Recherche',aff:'Affiliation',social:'Réseaux sociaux',stats:'Statistiques',settings:'Paramètres'};
@@ -209,6 +211,25 @@ $('test').onclick=guard(async()=>{
   catch(x){diag('Échec : '+x.message)}
 });
 
+// Test direct, sans la bibliothèque : seule la clé est envoyée, dans l'en-tête apikey
+async function keyTest(){
+  const cfg=window.SUPABASE_CONFIG||{},url=String(cfg.url||'').trim().replace(/\/+$/,''),key=String(cfg.publishableKey||'');
+  const mask=key.length>24?key.slice(0,18)+'…'+key.slice(-4):'(trop courte)';
+  const out=['URL lue : '+(url||'absente'),'Clé lue : '+mask+' ('+key.length+' caractères)'];
+  const show=t=>{$('keyinfo').textContent=out.concat(t).join('\n');$('keyinfo').hidden=false};
+  if(!key)return show('Résultat : publishableKey est absente.');
+  if(key.startsWith('sb_secret_'))return show('DANGER : clé secrète dans un fichier public. Révoque-la dans Supabase et mets la clé publiable.');
+  if(!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key))return show('Résultat : clé mal copiée (points de suspension, espace, caractère invisible ou mauvais préfixe). Recopie-la avec le bouton de copie.');
+  show('Test en cours…');
+  try{
+    const r=await limit(fetch(url+'/auth/v1/settings',{headers:{apikey:key},cache:'no-store'}));
+    const body=r.ok?'':(await r.text()).split(key).join(mask).slice(0,200);
+    if(r.ok)show('Résultat : clé ACCEPTÉE par ce projet. Si une erreur persiste, elle vient d’une autre requête.');
+    else if(r.status===401||r.status===403)show('Résultat : clé REFUSÉE par ce projet (HTTP '+r.status+'). '+body);
+    else show('Résultat : le projet répond HTTP '+r.status+' (projet en pause ou indisponible ?). '+body);
+  }catch(x){show('Résultat : projet injoignable ('+x.message+'). Vérifie l’URL et le réseau.')}
+}
+$('keytest').onclick=keyTest;
 async function auth(create){
   if(!$('auth').reportValidity())return;
   const c={email:$('email').value.trim(),password:$('pass').value};
@@ -230,7 +251,7 @@ guard(async()=>{
   if(!cfg||!cfg.url||!cfg.publishableKey)return stop('supabase-config.js est absent ou incomplet (window.SUPABASE_CONFIG, url, publishableKey).');
   const url=String(cfg.url).trim().replace(/\/+$/,'');
   if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/i.test(url))return stop('URL Supabase incorrecte dans supabase-config.js : '+url+' (attendu : https://<projet>.supabase.co)');
-  db=window.supabase.createClient(url,cfg.publishableKey);
+  db=window.supabase.createClient(url,cfg.publishableKey,{global:{fetch:netFetch}});
   // Callback synchrone : appeler Supabase ici pourrait bloquer l’authentification
   db.auth.onAuthStateChange((ev,s)=>{if(ev!=='INITIAL_SESSION')setTimeout(()=>session(s),0)});
   try{const {data}=await run(db.auth.getSession());session(data.session)}
