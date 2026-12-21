@@ -1,4 +1,4 @@
 window.SUPABASE_CONFIG = {
   url: "https://ooqpojtuunxvcrmgrgpl.supabase.co",
-  publishableKey: "https://ooqpojtuunxvcrmgrgpl.supabase.co"
+  publishableKey: "sb_publishable_4bmXpSSRPUrBTLTnvblldQ_-GIcYu-q"
 };
