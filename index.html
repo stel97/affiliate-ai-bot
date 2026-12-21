@@ -5,21 +5,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Affiliate AI Bot V14</title>
 <style>
-:root{--bg:#070b18;--c:#101830;--l:#26345c;--t:#edf1ff;--m:#96a3c7;--r:#e63950}
+:root{color-scheme:dark;--bg:#050506;--c:#121316;--l:#3a3d45;--t:#e8eaee;--m:#9a9fa9;--r:#e5101f}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px system-ui,sans-serif;padding:14px 14px 90px}
 main{max-width:760px;margin:auto}h1{font-size:1.4rem;border-left:5px solid var(--r);padding-left:10px}h2{font-size:1.1rem}
 .card{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
-input,select,textarea,button,.btn{font:inherit;width:100%;padding:11px;margin:5px 0;border-radius:9px;border:1px solid var(--l);background:#0a1024;color:var(--t)}
+input,select,textarea,button,.btn{font:inherit;width:100%;padding:11px;margin:5px 0;border-radius:9px;border:1px solid var(--l);background:#0b0b0d;color:var(--t)}
 button,.btn{background:var(--r);border:0;font-weight:600;cursor:pointer;display:inline-block;text-align:center;text-decoration:none}
 button.s,.btn.s{background:var(--l)}button:disabled{opacity:.5}.row{display:flex;gap:8px}.row>*{flex:1}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;overflow-x:auto;background:var(--c);border-top:1px solid var(--l);padding:4px}
 nav button{flex:1 0 auto;width:auto;background:none;color:var(--m);font-size:.85rem}nav button.on{color:#fff;border-bottom:3px solid var(--r)}
-small,.m{color:var(--m)}#msg{position:sticky;top:0;z-index:2;background:#3a1530;border:1px solid var(--r)}[hidden]{display:none!important}
+small,.m{color:var(--m)}#msg{position:sticky;top:0;z-index:2;background:#2a080c;border:1px solid var(--r)}[hidden]{display:none!important}
+body{background:radial-gradient(circle at 50% 0,#2b0509,var(--bg) 420px) var(--bg)}
+header{text-align:center}header img{width:150px;border-radius:50%;box-shadow:0 0 28px #e5101f66}
+h1,h2{text-transform:uppercase;letter-spacing:.06em;background:linear-gradient(#fff,#8d929c);-webkit-background-clip:text;color:transparent}h1{border:0;padding:0}
+.card{background:linear-gradient(145deg,#1a1b1f,#0e0f11);box-shadow:0 6px 18px #0009;border-top-color:#e5101f88}
+button,.btn{background:linear-gradient(#ff2a36,#9d0610);box-shadow:inset 0 1px #ffffff40;transition:.2s}button:hover,.btn:hover{filter:brightness(1.2)}
+button.s,.btn.s{background:linear-gradient(#3a3d44,#1d1f23)}nav button{box-shadow:none;background:none}
+.bar{height:9px;background:linear-gradient(90deg,#7d040c,#ff2a36);border-radius:5px;box-shadow:0 0 8px #e5101f88}
+.badge{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--r);margin-right:8px}
+body{padding-bottom:20px}
+nav{position:sticky;top:0;bottom:auto;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#050506;padding:5px 0;border:0;border-bottom:1px solid var(--r);overflow:visible}
+nav button{width:100%;margin:0;padding:9px 2px;font-size:.7rem;text-transform:uppercase;border:1px solid var(--l)}nav button.on{background:#9d0610;box-shadow:0 0 12px var(--r)}
+@media(min-width:760px){nav{grid-template-columns:repeat(7,1fr)}main{max-width:960px}}
 </style>
 </head>
 <body>
 <main>
-<h1>Affiliate AI Bot V14</h1>
+<header><h1>Affiliate AI Bot V14</h1></header>
 <div id="msg" class="card" role="status">Chargement de l’application…</div>
 
 <form id="auth" class="card" hidden>
@@ -34,7 +46,8 @@ small,.m{color:var(--m)}#msg{position:sticky;top:0;z-index:2;background:#3a1530;
 <button id="retry" class="s" hidden onclick="location.reload()">Réessayer</button>
 
 <div id="app" hidden>
-<section id="home"><h2>Accueil</h2><div id="kpi"></div><div id="best" class="card"></div></section>
+<nav id="nav"></nav>
+<section id="home"><h2>Accueil</h2><div id="kpi"></div><div id="best" class="card"></div><div id="dash"></div><div id="quick" class="card"></div></section>
 
 <section id="products" hidden><h2>Produits</h2>
 <form id="pf" class="card">
@@ -50,6 +63,7 @@ small,.m{color:var(--m)}#msg{position:sticky;top:0;z-index:2;background:#3a1530;
 <section id="search" hidden><h2>Recherche</h2>
 <input id="q" type="search" placeholder="Chercher dans mon catalogue">
 <div class="row"><select id="cat"></select><select id="sort"><option value="new">Plus récents</option><option value="old">Plus anciens</option><option value="gain">Commission estimée</option><option value="rate">Taux</option><option value="high">Prix décroissant</option><option value="low">Prix croissant</option><option value="name">Nom</option></select></div>
+<select id="fp"></select><div class="row"><input id="min" type="number" placeholder="Prix min"><input id="max" type="number" placeholder="Prix max"><input id="com" type="number" placeholder="Taux min %"></div>
 <button id="csv" class="s">Exporter en CSV</button>
 <div id="list"></div>
 <div class="card"><h2>AliExpress</h2><input id="ali" placeholder="Mot-clé"><button id="alib">Ouvrir sur AliExpress</button><small>Ouvre le site AliExpress (lien non affilié). La fonction ar-affiliate n’est pas appelée par cette version.</small></div>
@@ -58,14 +72,14 @@ small,.m{color:var(--m)}#msg{position:sticky;top:0;z-index:2;background:#3a1530;
 <section id="aff" hidden><h2>Affiliation</h2><form id="addp" class="card"><input id="pn" placeholder="Autre plateforme" required><input id="pu" type="url" placeholder="https://…" required><button class="s">Ajouter</button></form><div id="plats"></div></section>
 
 <section id="social" hidden><h2>Réseaux sociaux</h2><div id="nets" class="card row" style="flex-wrap:wrap"></div>
-<div class="card"><select id="gp"></select><select id="gn"></select><select id="gs"><option>Commercial</option><option>Informatif</option><option>Naturel</option><option>Court</option></select>
+<div id="accounts" class="card"></div>
+<div class="card"><button id="idea" class="s">Proposer une idée de publication</button><select id="gp"></select><select id="gn"></select><select id="gs"><option>Commercial</option><option>Informatif</option><option>Naturel</option><option>Court</option></select>
 <button id="gen">Générer la publication</button><textarea id="out" rows="8"></textarea><button id="copy" class="s">Copier</button>
-<input id="date" type="date"><button id="plan" class="s">Ajouter au planning</button></div><div id="planning"></div></section>
+<select id="gc"></select><input id="date" type="date"><button id="plan" class="s">Ajouter au planning</button></div><form id="cf" class="card"><h2>Campagnes</h2><input id="cn" placeholder="Nom de la campagne" required><button>Créer</button><div id="camps"></div></form><div id="planning"></div></section>
 
-<section id="stats" hidden><h2>Statistiques</h2><div id="st"></div></section>
+<section id="stats" hidden><h2>Statistiques</h2><div id="st"></div><form id="sf" class="card"><h2>Commission confirmée</h2><small>Saisie manuelle, d’après tes relevés officiels.</small><input id="sa" type="number" step="0.01" min="0" placeholder="Montant €" required><input id="sd" type="date" required><select id="sp"></select><select id="spr"></select><select id="sc"></select><button>Enregistrer</button></form><div id="perf"></div></section>
 
-<section id="settings" hidden><h2>Paramètres</h2><div id="diag" class="card"></div><button id="test">Tester Supabase</button><button id="logout" class="s">Déconnexion</button></section>
-<nav id="nav"></nav>
+<section id="settings" hidden><h2>Paramètres</h2><div id="diag" class="card"></div><button id="test">Tester Supabase</button><div class="card"><small>Campagnes, commissions, planning et statuts restent sur cet appareil. Fais une sauvegarde régulière.</small><button id="save" class="s">Sauvegarder</button><label>Restaurer<input id="load" type="file" accept=".json"></label></div><button id="logout" class="s">Déconnexion</button></section>
 </div>
 </main>
 
@@ -101,9 +115,10 @@ const guard=f=>async e=>{if(e)e.preventDefault();try{await f(e)}catch(x){say('Er
 function store(k,v){const key='aab_'+k+'_'+(user?user.id:'');try{if(v===undefined)return JSON.parse(localStorage.getItem(key));localStorage.setItem(key,JSON.stringify(v))}catch(_){if(v!==undefined)say('Stockage local indisponible.')}return null}
 
 const tabs={home:'Accueil',products:'Produits',search:'Recherche',aff:'Affiliation',social:'Réseaux sociaux',stats:'Statistiques',settings:'Paramètres'};
-function go(t){for(const k in tabs)$(k).hidden=k!==t;[...$('nav').children].forEach(b=>b.className=b.dataset.t===t?'on':'');scrollTo(0,0)}
+function go(t){if(t==='aff')platforms();for(const k in tabs)$(k).hidden=k!==t;[...$('nav').children].forEach(b=>b.className=b.dataset.t===t?'on':'');scrollTo(0,0)}
 $('nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-t="${k}">${v}</button>`).join('');
-$('nav').onclick=e=>{if(e.target.dataset.t)go(e.target.dataset.t)};
+$('nav').onclick=$('quick').onclick=e=>{if(e.target.dataset.t)go(e.target.dataset.t)};
+$('quick').innerHTML='<small>Accès rapide</small>'+Object.entries(tabs).slice(1).map(([k,v])=>`<button class="s" data-t="${k}">${v}</button>`).join('');
 
 // Une seule fonction décide quel écran afficher
 function session(s){
@@ -112,7 +127,7 @@ function session(s){
   $('auth').hidden=!!u;$('app').hidden=!u;
   if(u&&user&&u.id===user.id){user=u;return}
   user=u;items=[];editing=null;$('pf').reset();$('out').value='';render();say('');
-  if(u){go('home');platforms();planning();diag();load().catch(x=>say('Produits non chargés : '+x.message))}
+  if(u){go('home');platforms();planning();accounts();diag();load().catch(x=>say('Produits non chargés : '+x.message))}
 }
 
 async function load(){
@@ -130,7 +145,8 @@ function card(p){return `<div class="card"><b>${esc(p.name)}</b><br><small>${esc
 function list(){
   const q=$('q').value.toLowerCase(),c=$('cat').value,s=$('sort').value;
   const by={new:(a,b)=>String(b.created_at).localeCompare(a.created_at),old:(a,b)=>String(a.created_at).localeCompare(b.created_at),gain:(a,b)=>gain(b)-gain(a),rate:(a,b)=>b.commission_rate-a.commission_rate,high:(a,b)=>b.price-a.price,low:(a,b)=>a.price-b.price,name:(a,b)=>String(a.name).localeCompare(b.name,'fr')};
-  return items.filter(p=>(!c||p.category===c)&&[p.name,p.category,p.program,p.notes].join(' ').toLowerCase().includes(q)).sort(by[s]);
+  const f=$('fp').value.toLowerCase(),a=$('min').value,b=$('max').value,m=$('com').value;
+  return items.filter(p=>(!f||String(p.program).toLowerCase().includes(f))&&(a===''||p.price>=+a)&&(b===''||p.price<=+b)&&(m===''||p.commission_rate>=+m)&&(!c||p.category===c)&&[p.name,p.category,p.program,p.notes].join(' ').toLowerCase().includes(q)).sort(by[s]);
 }
 function showList(){const l=list();$('list').innerHTML=`<p class="m">${l.length} produit(s)</p>`+l.map(card).join('')}
 
@@ -146,8 +162,10 @@ function render(){
   $('cat').innerHTML='<option value="">Toutes les catégories</option>'+[...new Set(items.map(p=>p.category).filter(Boolean))].map(x=>`<option>${esc(x)}</option>`).join('');
   $('cat').value=c;if($('cat').selectedIndex<0)$('cat').value='';
   $('gp').innerHTML='<option value="">Choisir un produit</option>'+items.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
-  showList();
+  $('kpi').innerHTML+=box('Actifs (avec lien)',items.filter(p=>safe(p.affiliate_url)).length)+box('Commission moyenne',(n?rate/n:0).toFixed(2)+' %')+box('Programmes au catalogue',new Set(items.map(p=>p.program).filter(Boolean)).size);
+  showList();extra();
 }
+$('fp').onchange=$('min').oninput=$('max').oninput=$('com').oninput=showList;
 $('q').oninput=$('cat').onchange=$('sort').onchange=showList;
 
 $('pf').onsubmit=guard(async()=>{
@@ -186,9 +204,13 @@ const allP=()=>P.concat(store('custom')||[]);
 function platforms(){
   const st=store('status')||{};
   $('progs').innerHTML=allP().map(p=>`<option value="${esc(p[0])}">`).join('');
-  $('plats').innerHTML=allP().map(([n,u])=>`<div class="card"><b>${esc(n)}</b><select data-n="${esc(n)}">${['Non inscrit','En attente','Approuvé','Refusé'].map(o=>`<option${st[n]===o?' selected':''}>${o}</option>`).join('')}</select><a class="btn s" target="_blank" rel="noopener" href="${esc(safe(u))}">Ouvrir le site</a></div>`).join('');
+  const info=store('info')||{};
+  $('plats').innerHTML=allP().map(([n,u])=>{const i=info[n]||{},links=items.filter(p=>p.affiliate_url&&String(p.program).toLowerCase()===n.toLowerCase()).length;
+    const doc='https://www.google.com/search?q='+encodeURIComponent(n+' affiliate API documentation');
+    const field=(k,t)=>`<input data-n="${esc(n)}" data-k="${k}" placeholder="${t}" value="${esc(i[k])}">`;
+    return `<div class="card"><a class="btn s" target="_blank" rel="noopener" href="${doc}">Chercher la documentation API</a><span class="badge">${esc(n[0])}</span><b>${esc(n)}</b><br><small>API : non connectée. Liens affiliés enregistrés : ${links}</small><select data-n="${esc(n)}">${['Non inscrit','En attente','Approuvé','Refusé'].map(o=>`<option${st[n]===o?' selected':''}>${o}</option>`).join('')}</select>${field('id','Identifiant public (jamais de secret)')}${field('com','Informations sur les commissions')}<a class="btn s" target="_blank" rel="noopener" href="${esc(safe(u))}">Site officiel</a></div>`}).join('');
 }
-$('plats').onchange=e=>{const s=store('status')||{};s[e.target.dataset.n]=e.target.value;store('status',s)};
+$('plats').onchange=e=>{const {n,k}=e.target.dataset,key=k?'info':'status',v=store(key)||{};if(k)v[n]={...v[n],[k]:e.target.value};else v[n]=e.target.value;store(key,v);extra()};
 $('addp').onsubmit=e=>{e.preventDefault();if(!safe($('pu').value))return say('Le lien doit commencer par https://');store('custom',(store('custom')||[]).concat([[$('pn').value,$('pu').value]]));e.target.reset();platforms()};
 
 const N={Instagram:'instagram.com',TikTok:'tiktok.com',Facebook:'facebook.com',Pinterest:'pinterest.com',YouTube:'youtube.com',Telegram:'web.telegram.org'};
@@ -197,67 +219,8 @@ $('gn').innerHTML=Object.keys(N).map(n=>`<option>${n}</option>`).join('');
 $('gen').onclick=()=>{
   const p=items.find(x=>String(x.id)===$('gp').value);if(!p)return say('Choisis un produit.');
   const s=$('gs').value,intro={Commercial:'🔥 À découvrir : ',Informatif:'Fiche produit : ',Naturel:'Petite trouvaille : ',Court:''}[s];
-  $('out').value=[intro+p.name,s==='Court'?'':p.category,Number(p.price)?'Prix indicatif : '+eur(p.price):'',safe(p.affiliate_url)?(/Instagram|TikTok/.test($('gn').value)?'Lien en bio':p.affiliate_url):'','Publicité : lien affilié, je peux toucher une commission.','#bonplan #affiliation'].filter(Boolean).join('\n\n');
+  $('out').value=[intro+p.name,s==='Court'?'':p.category,Number(p.price)?'Prix indicatif : '+eur(p.price):'',safe(p.affiliate_url)?(/Instagram|TikTok/.test($('gn').value)?'Lien en bio':p.affiliate_url):'','Publicité : lien affilié, je peux toucher une commission.','#bonplan #affiliation'+(p.category?' #'+p.category.replace(/[^\p{L}\p{N}]/gu,''):''),'Idées : démonstration en vidéo courte, avantages et limites, comparatif.'].filter(Boolean).join('\n\n');
 };
-$('copy').onclick=guard(async()=>{await navigator.clipboard.writeText($('out').value);say('Texte copié.')});
-function planning(){$('planning').innerHTML=(store('plan')||[]).map((x,i)=>`<div class="card"><b>${esc(x.d)} | ${esc(x.n)}</b><p>${esc(x.t)}</p><button class="s" data-i="${i}">Retirer</button></div>`).join('')}
-$('plan').onclick=()=>{if(!$('out').value||!$('date').value)return say('Ajoute un texte et une date.');store('plan',(store('plan')||[]).concat({d:$('date').value,n:$('gn').value,t:$('out').value}).sort((a,b)=>a.d.localeCompare(b.d)));planning()};
-$('planning').onclick=e=>{if(!e.target.dataset.i)return;const l=store('plan')||[];l.splice(e.target.dataset.i,1);store('plan',l);planning()};
-
-function diag(extra){$('diag').innerHTML=`Configuration : présente<br>URL : ${esc(window.SUPABASE_CONFIG.url)}<br>Compte : ${esc(user&&user.email)}<br>${esc(extra||'Base de données non testée')}`}
-$('test').onclick=guard(async()=>{
-  diag('Test en cours…');
-  try{const r=await run(db.from('affiliate_products').select('id',{count:'exact',head:true}));diag('Connexion réussie : '+r.count+' produit(s) accessibles.');await load()}
-  catch(x){diag('Échec : '+x.message)}
-});
-
-// Test direct, sans la bibliothèque : seule la clé est envoyée, dans l'en-tête apikey
-async function keyTest(){
-  const cfg=window.SUPABASE_CONFIG||{},url=String(cfg.url||'').trim().replace(/\/+$/,''),key=String(cfg.publishableKey||'');
-  const mask=key.length>24?key.slice(0,18)+'…'+key.slice(-4):'(trop courte)';
-  const out=['URL lue : '+(url||'absente'),'Clé lue : '+mask+' ('+key.length+' caractères)'];
-  const show=t=>{$('keyinfo').textContent=out.concat(t).join('\n');$('keyinfo').hidden=false};
-  if(!key)return show('Résultat : publishableKey est absente.');
-  if(key.startsWith('sb_secret_'))return show('DANGER : clé secrète dans un fichier public. Révoque-la dans Supabase et mets la clé publiable.');
-  if(!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key))return show('Résultat : clé mal copiée (points de suspension, espace, caractère invisible ou mauvais préfixe). Recopie-la avec le bouton de copie.');
-  show('Test en cours…');
-  try{
-    const r=await limit(fetch(url+'/auth/v1/settings',{headers:{apikey:key},cache:'no-store'}));
-    const body=r.ok?'':(await r.text()).split(key).join(mask).slice(0,200);
-    if(r.ok)show('Résultat : clé ACCEPTÉE par ce projet. Si une erreur persiste, elle vient d’une autre requête.');
-    else if(r.status===401||r.status===403)show('Résultat : clé REFUSÉE par ce projet (HTTP '+r.status+'). '+body);
-    else show('Résultat : le projet répond HTTP '+r.status+' (projet en pause ou indisponible ?). '+body);
-  }catch(x){show('Résultat : projet injoignable ('+x.message+'). Vérifie l’URL et le réseau.')}
-}
-$('keytest').onclick=keyTest;
-async function auth(create){
-  if(!$('auth').reportValidity())return;
-  const c={email:$('email').value.trim(),password:$('pass').value};
-  $('login').disabled=$('signup').disabled=true;say(create?'Création du compte…':'Connexion…');
-  try{
-    const {data}=await run(create?db.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}}):db.auth.signInWithPassword(c));
-    if(data.session){session(data.session);$('pass').value=''}
-    else say('Vérifie ta boîte e-mail pour confirmer le compte, puis connecte-toi.');
-  }finally{$('login').disabled=$('signup').disabled=false}
-}
-$('auth').onsubmit=guard(()=>auth(false));
-$('signup').onclick=guard(()=>auth(true));
-$('logout').onclick=guard(async()=>{await run(db.auth.signOut({scope:'local'}));session(null)});
-
-guard(async()=>{
-  const cfg=window.SUPABASE_CONFIG;
-  const stop=t=>{clearTimeout(boot);$('retry').hidden=false;say(t)};
-  if(!window.supabase)return stop('La bibliothèque Supabase n’a pas pu être chargée.');
-  if(!cfg||!cfg.url||!cfg.publishableKey)return stop('supabase-config.js est absent ou incomplet (window.SUPABASE_CONFIG, url, publishableKey).');
-  const url=String(cfg.url).trim().replace(/\/+$/,'');
-  if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/i.test(url))return stop('URL Supabase incorrecte dans supabase-config.js : '+url+' (attendu : https://<projet>.supabase.co)');
-  db=window.supabase.createClient(url,cfg.publishableKey,{global:{fetch:netFetch}});
-  // Callback synchrone : appeler Supabase ici pourrait bloquer l’authentification
-  db.auth.onAuthStateChange((ev,s)=>{if(ev!=='INITIAL_SESSION')setTimeout(()=>session(s),0)});
-  try{const {data}=await run(db.auth.getSession());session(data.session)}
-  catch(x){session(null);say('Session non restaurée : '+x.message+'. Reconnecte-toi.')}
-})();
-})();
-</script>
-</body>
-</html>
+$('idea').onclick=()=>{const p=items.find(x=>String(x.id)===$('gp').value),n=p?p.name:'ton produit',l=['Démonstration de '+n+' en situation réelle','3 questions à se poser avant d’acheter '+n,'Comparatif : '+n+' et une alternative','Pour qui est fait '+n+' ?'];$('out').value=l[Math.floor(Math.random()*l.length)]};
+function accounts(){const h=store('handles')||{};$('accounts').innerHTML='<small>Mes comptes (pense-bête, aucune publication automatique)</small>'+Object.keys(N).map(n=>`<input data-a="${n}" placeholder="Compte ${n}" value="${esc(h[n])}">`).join('')}
+  
