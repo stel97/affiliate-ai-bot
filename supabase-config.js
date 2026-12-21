@@ -1,4 +1,4 @@
 window.SUPABASE_CONFIG = {
-  url: "https://stel97.github.io/affiliate-ai-bot/",
-  publishableKey: "sb_publishable_4bmXpSSRPUrBTLTnvblldQ_-GIcYu-q"
+  url: "sb_publishable_4bmXpSSRPUrBTLTnvblldQ_-GIcYu-q",
+  publishableKey: "https://stel97.github.io/affiliate-ai-bot/"
 };
