@@ -230,7 +230,7 @@ guard(async()=>{
   if(!cfg||!cfg.url||!cfg.publishableKey)return stop('supabase-config.js est absent ou incomplet (window.SUPABASE_CONFIG, url, publishableKey).');
   const url=String(cfg.url).trim().replace(/\/+$/,'');
   if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/i.test(url))return stop('URL Supabase incorrecte dans supabase-config.js : '+url+' (attendu : https://<projet>.supabase.co)');
-  db=window.supabase.createClient(url,cfg.publishableKey,{global:{fetch:netFetch}});
+  db=window.supabase.createClient(url,cfg.publishableKey);
   // Callback synchrone : appeler Supabase ici pourrait bloquer l’authentification
   db.auth.onAuthStateChange((ev,s)=>{if(ev!=='INITIAL_SESSION')setTimeout(()=>session(s),0)});
   try{const {data}=await run(db.auth.getSession());session(data.session)}
