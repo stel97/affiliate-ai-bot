@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090b10">
-<title>Affiliate AI Bot V12</title>
+<title>Affiliate AI Bot V13</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <style>
@@ -26,7 +26,7 @@ textarea{min-height:90px}
 button{padding:11px 14px;margin:4px 3px 4px 0;border:0;border-radius:9px;background:var(--red);color:white;font-weight:bold;cursor:pointer}
 button.secondary{background:#293546;border:1px solid #405069}
 button.danger{background:#682431}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:wait}
 nav{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;background:#090b10;padding:10px 0;z-index:5;border-bottom:1px solid var(--line)}
 nav button{white-space:nowrap;flex-shrink:0;background:#202a38;color:#dce4ef}
 nav button.active{background:var(--red)}
@@ -53,11 +53,11 @@ footer{text-align:center;color:#728096;font-size:11px;padding:20px}
   <div class="logo">✦</div>
   <div>
    <div class="eyebrow">International affiliate workspace</div>
-   <h1>Affiliate AI Bot <span style="color:#e64b5b">V12</span></h1>
+   <h1>Affiliate AI Bot <span style="color:#e64b5b">V13</span></h1>
    <div class="muted">Centre de gestion de ton activité d'affiliation</div>
   </div>
  </div>
- <span class="badge">Version 12</span>
+ <span class="badge">Version 13</span>
 </header>
 
 <section id="auth" class="card">
@@ -69,7 +69,7 @@ footer{text-align:center;color:#728096;font-size:11px;padding:20px}
   <button id="loginBtn">Se connecter</button>
   <button id="signupBtn" class="secondary">Créer un compte</button>
  </div>
- <p id="authMessage" class="status">Chargement de l'application…</p>
+ <p id="authMessage" class="status">Initialisation de la connexion…</p>
 </section>
 
 <section id="app" class="hidden">
@@ -155,7 +155,7 @@ footer{text-align:center;color:#728096;font-size:11px;padding:20px}
  </div>
  <div class="card">
   <h2>Recherche AliExpress</h2>
-  <p class="muted">Connexion à la fonction Supabase ar-affiliate. L'accès API dépend de l'approbation du compte développeur AliExpress.</p>
+  <p class="muted">La recherche utilise la fonction Supabase ar-affiliate. Son fonctionnement dépend de la configuration de la fonction et de l'approbation du compte développeur AliExpress.</p>
   <input id="aliKeywords" placeholder="Exemple : écouteurs bluetooth">
   <div class="filters">
    <input id="aliMinPrice" type="number" placeholder="Prix minimum">
@@ -170,7 +170,7 @@ footer{text-align:center;color:#728096;font-size:11px;padding:20px}
 <section id="platforms" class="page hidden">
  <div class="card">
   <h2>Plateformes d'affiliation</h2>
-  <p class="muted">Répertoire de plateformes et suivi de tes inscriptions.</p>
+  <p class="muted">Répertoire de plateformes et suivi de tes inscriptions sur cet appareil.</p>
   <input id="platformSearch" placeholder="Rechercher une plateforme">
   <div id="platformList"></div>
  </div>
@@ -240,7 +240,7 @@ footer{text-align:center;color:#728096;font-size:11px;padding:20px}
  <div class="card">
   <h2>À propos</h2>
   <p class="muted">Les clés secrètes des services externes ne doivent jamais être placées dans cette page publique.</p>
-  <p class="muted">Version 12 — Affiliate AI Bot.</p>
+  <p class="muted">Version 13 — Affiliate AI Bot.</p>
  </div>
 </section>
 </section>
@@ -250,8 +250,15 @@ footer{text-align:center;color:#728096;font-size:11px;padding:20px}
 <script>
 (function(){
 "use strict";
+
 const $=id=>document.getElementById(id);
-let db=null,user=null,products=[],editingId=null,filteredProducts=[];
+let db=null;
+let user=null;
+let products=[];
+let editingId=null;
+let filteredProducts=[];
+let entering=false;
+
 const defaultPlatforms=[
 ["AliExpress Portals","https://portals.aliexpress.com/"],
 ["JD.com / JD Union","https://union.jd.com/"],
@@ -267,15 +274,19 @@ const defaultPlatforms=[
 ["Rakuten Advertising","https://rakutenadvertising.com/"],
 ["Partnerize","https://partnerize.com/"]
 ];
+
 function localGet(k,d){
- try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}
- catch(e){return d}
+ try{
+  const v=localStorage.getItem(k);
+  return v===null?d:JSON.parse(v);
+ }catch(e){return d;}
 }
 function localSet(k,v){
- try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}
+ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}
 }
 function message(id,text,type){
- const el=$(id);if(!el)return;
+ const el=$(id);
+ if(!el)return;
  el.textContent=text;
  el.className=type?"status "+type:"status";
 }
@@ -292,30 +303,37 @@ function safeUrl(s){
  try{
   const u=new URL(s);
   return ["http:","https:"].includes(u.protocol)?u.href:"";
- }catch(e){return ""}
+ }catch(e){return "";}
 }
 function esc(s){
  return String(s??"").replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
+
 function getConfig(){
  const c=window.SUPABASE_CONFIG||window.supabaseConfig||window.supabase_config||{};
- let url=c.url||c.supabaseUrl||window.SUPABASE_URL||window.supabaseUrl||"";
- let key=c.publishableKey||c.anonKey||c.key||window.SUPABASE_ANON_KEY||window.SUPABASE_PUBLISHABLE_KEY||"";
- try{if(!url&&typeof SUPABASE_URL!=="undefined")url=SUPABASE_URL}catch(e){}
- try{if(!key&&typeof SUPABASE_ANON_KEY!=="undefined")key=SUPABASE_ANON_KEY}catch(e){}
- return {url,key};
+ const url=c.url||c.supabaseUrl||window.SUPABASE_URL||window.supabaseUrl||"";
+ const key=c.publishableKey||c.anonKey||c.key||
+  window.SUPABASE_ANON_KEY||window.SUPABASE_PUBLISHABLE_KEY||"";
+ return {url:String(url).trim(),key:String(key).trim()};
 }
+
 function openTab(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.toggle("hidden",p.id!==id));
- document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
+ document.querySelectorAll(".page").forEach(p=>{
+  p.classList.toggle("hidden",p.id!==id);
+ });
+ document.querySelectorAll("#tabs button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.tab===id);
+ });
 }
+
 function showAuth(text,type){
  $("auth").classList.remove("hidden");
  $("app").classList.add("hidden");
  if(text)message("authMessage",text,type);
 }
+
 function showApp(){
  $("auth").classList.add("hidden");
  $("app").classList.remove("hidden");
@@ -324,13 +342,32 @@ function showApp(){
  $("diagnostic").className="status ok";
  openTab("home");
 }
+
 async function loadProducts(){
+ if(!db||!user)throw new Error("Compte non connecté.");
  const {data,error}=await db.from("affiliate_products")
-  .select("*").eq("user_id",user.id).order("created_at",{ascending:false});
+  .select("*")
+  .eq("user_id",user.id)
+  .order("created_at",{ascending:false});
  if(error)throw error;
  products=data||[];
  renderAll();
 }
+
+async function enterApp(u){
+ if(!u||entering)return;
+ entering=true;
+ user=u;
+ try{
+  await loadProducts();
+  showApp();
+ }catch(e){
+  showAuth("Connexion établie, mais chargement des produits impossible : "+(e.message||e),"error");
+ }finally{
+  entering=false;
+ }
+}
+
 function resetForm(){
  editingId=null;
  ["productName","category","price","rate","program","affiliateUrl","notes"].forEach(id=>$(id).value="");
@@ -338,6 +375,7 @@ function resetForm(){
  $("saveBtn").textContent="Enregistrer le produit";
  $("cancelEditBtn").classList.add("hidden");
 }
+
 function formData(){
  return {
   name:$("productName").value.trim(),
@@ -349,34 +387,60 @@ function formData(){
   notes:$("notes").value.trim()
  };
 }
+
 function validProduct(p){
- if(!p.name){$("productMessage").textContent="Le nom du produit est obligatoire.";return false}
- if(!Number.isFinite(p.price)||p.price<0){$("productMessage").textContent="Prix invalide.";return false}
- if(!Number.isFinite(p.commission_rate)||p.commission_rate<0||p.commission_rate>100){$("productMessage").textContent="La commission doit être entre 0 et 100 %.";return false}
- if(p.affiliate_url&&!safeUrl(p.affiliate_url)){$("productMessage").textContent="Le lien doit commencer par http:// ou https://.";return false}
+ if(!p.name){
+  $("productMessage").textContent="Le nom du produit est obligatoire.";
+  return false;
+ }
+ if(!Number.isFinite(p.price)||p.price<0){
+  $("productMessage").textContent="Prix invalide.";
+  return false;
+ }
+ if(!Number.isFinite(p.commission_rate)||p.commission_rate<0||p.commission_rate>100){
+  $("productMessage").textContent="La commission doit être entre 0 et 100 %.";
+  return false;
+ }
+ if(p.affiliate_url&&!safeUrl(p.affiliate_url)){
+  $("productMessage").textContent="Le lien doit commencer par http:// ou https://.";
+  return false;
+ }
  return true;
 }
+
 async function saveProduct(){
- const p=formData();
- if(!validProduct(p))return;
- const payload={...p,user_id:user.id};
- let result;
- if(editingId){
-  result=await db.from("affiliate_products").update(payload).eq("id",editingId).eq("user_id",user.id);
- }else{
-  result=await db.from("affiliate_products").insert(payload);
+ try{
+  const p=formData();
+  if(!validProduct(p))return;
+  const payload={...p,user_id:user.id};
+  let result;
+  if(editingId){
+   result=await db.from("affiliate_products").update(payload)
+    .eq("id",editingId).eq("user_id",user.id);
+  }else{
+   result=await db.from("affiliate_products").insert(payload);
+  }
+  if(result.error)throw result.error;
+  $("productMessage").textContent="Produit enregistré.";
+  resetForm();
+  await loadProducts();
+ }catch(e){
+  $("productMessage").textContent="Erreur : "+(e.message||e);
  }
- if(result.error){$("productMessage").textContent="Erreur : "+result.error.message;return}
- $("productMessage").textContent="Produit enregistré.";
- resetForm();
- await loadProducts();
 }
+
 async function deleteProduct(id){
  if(!confirm("Supprimer définitivement ce produit ?"))return;
- const {error}=await db.from("affiliate_products").delete().eq("id",id).eq("user_id",user.id);
- if(error){alert("Suppression impossible : "+error.message);return}
- await loadProducts();
+ try{
+  const {error}=await db.from("affiliate_products").delete()
+   .eq("id",id).eq("user_id",user.id);
+  if(error)throw error;
+  await loadProducts();
+ }catch(e){
+  alert("Suppression impossible : "+(e.message||e));
+ }
 }
+
 function editProduct(id){
  const p=products.find(x=>String(x.id)===String(id));
  if(!p)return;
@@ -394,6 +458,7 @@ function editProduct(id){
  openTab("catalog");
  window.scrollTo({top:0,behavior:"smooth"});
 }
+
 function productCard(p){
  const link=safeUrl(p.affiliate_url||"");
  return `<article class="product">
@@ -407,16 +472,21 @@ function productCard(p){
  <button class="danger" data-delete="${esc(p.id)}">Supprimer</button>
  </div></article>`;
 }
+
 function renderCatalog(){
  $("catalogCount").textContent=products.length+" produit(s)";
- $("catalogProducts").innerHTML=products.length?products.map(productCard).join(""):'<p class="muted">Aucun produit enregistré.</p>';
+ $("catalogProducts").innerHTML=products.length?
+  products.map(productCard).join(""):'<p class="muted">Aucun produit enregistré.</p>';
 }
+
 function updateCategories(){
  const current=$("categoryFilter").value;
  const cats=[...new Set(products.map(p=>p.category).filter(Boolean))].sort();
- $("categoryFilter").innerHTML='<option value="">Toutes les catégories</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+ $("categoryFilter").innerHTML='<option value="">Toutes les catégories</option>'+
+  cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
  if(cats.includes(current))$("categoryFilter").value=current;
 }
+
 function renderSearch(){
  let list=[...products];
  const q=$("search").value.toLowerCase().trim();
@@ -424,11 +494,15 @@ function renderSearch(){
  const min=Number($("minPrice").value||0);
  const max=$("maxPrice").value===""?Infinity:Number($("maxPrice").value);
  const rate=Number($("minRate").value||0);
+
  list=list.filter(p=>
   [p.name,p.category,p.program,p.notes].join(" ").toLowerCase().includes(q)&&
-  (!cat||p.category===cat)&&Number(p.price||0)>=min&&
-  Number(p.price||0)<=max&&Number(p.commission_rate||0)>=rate
+  (!cat||p.category===cat)&&
+  Number(p.price||0)>=min&&
+  Number(p.price||0)<=max&&
+  Number(p.commission_rate||0)>=rate
  );
+
  const sort=$("sort").value;
  list.sort((a,b)=>{
   if(sort==="newest")return new Date(b.created_at||0)-new Date(a.created_at||0);
@@ -437,16 +511,5 @@ function renderSearch(){
   if(sort==="rate")return Number(b.commission_rate||0)-Number(a.commission_rate||0);
   if(sort==="highPrice")return Number(b.price||0)-Number(a.price||0);
   if(sort==="lowPrice")return Number(a.price||0)-Number(b.price||0);
-  return (commission(b)*10+Number(b.commission_rate||0))-(commission(a)*10+Number(a.commission_rate||0));
- });
- filteredProducts=list;
- $("resultCount").textContent=list.length+" résultat(s)";
- $("searchResults").innerHTML=list.length?list.map(productCard).join(""):'<p class="muted">Aucun résultat.</p>';
-}
-function updateSocial(){
- $("socialProduct").innerHTML='<option value="">Choisir un produit</option>'+products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
-}
-function renderStats(){
- const n=products.length;
- const total=products.reduce((s,p)=>s+Number(p.price||0),0);
- const avg=n?produc
+  return (commission(b)*10+Number(b.commission_rate||0))-
+   (commission(a)*10+Number(a.commission_rate||0
