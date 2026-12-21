@@ -82,7 +82,16 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const eur=n=>(Number(n)||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 const gain=p=>(Number(p.price)||0)*(Number(p.commission_rate)||0)/100;
 const safe=u=>/^https?:\/\//i.test(u||'')?u:'';
-let db,user=null,items=[],editing=null;
+let db,user=null,items=[],editing=null,seq=0;
+// Signale la requête exacte quand une page HTML arrive à la place du JSON
+async function netFetch(input,init){
+  const r=await fetch(input,init);
+  if((r.headers.get('content-type')||'').includes('text/html')){
+    const u=new URL(input.url||input);
+    throw new Error('page HTML reçue au lieu de JSON : '+((init&&init.method)||'GET')+' '+u.origin+u.pathname+' (HTTP '+r.status+')');
+  }
+  return r;
+}
 function say(t){$('msg').textContent=t||'';$('msg').hidden=!t}
 function limit(p){return Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('délai dépassé')),10000))])}
 async function run(q){const r=await limit(q);if(r.error)throw r.error;return r}
@@ -105,12 +114,12 @@ function session(s){
 }
 
 async function load(){
-  const uid=user.id;let all=[];say('Chargement des produits…');
+  const uid=user.id,n=++seq;let all=[];say('Chargement des produits…');
   for(let from=0;;from+=1000){
     const {data}=await run(db.from('affiliate_products').select('*').eq('user_id',uid).order('created_at',{ascending:false}).range(from,from+999));
+    if(n!==seq||!user||user.id!==uid)return;
     all=all.concat(data);if(data.length<1000)break;
   }
-  if(!user||user.id!==uid)return;
   items=all;render();say('');
 }
 
@@ -196,7 +205,7 @@ $('planning').onclick=e=>{if(!e.target.dataset.i)return;const l=store('plan')||[
 function diag(extra){$('diag').innerHTML=`Configuration : présente<br>URL : ${esc(window.SUPABASE_CONFIG.url)}<br>Compte : ${esc(user&&user.email)}<br>${esc(extra||'Base de données non testée')}`}
 $('test').onclick=guard(async()=>{
   diag('Test en cours…');
-  try{const r=await run(db.from('affiliate_products').select('id',{count:'exact',head:true}));diag('Connexion réussie : '+r.count+' produit(s) accessibles.')}
+  try{const r=await run(db.from('affiliate_products').select('id',{count:'exact',head:true}));diag('Connexion réussie : '+r.count+' produit(s) accessibles.');await load()}
   catch(x){diag('Échec : '+x.message)}
 });
 
@@ -219,7 +228,9 @@ guard(async()=>{
   const stop=t=>{clearTimeout(boot);$('retry').hidden=false;say(t)};
   if(!window.supabase)return stop('La bibliothèque Supabase n’a pas pu être chargée.');
   if(!cfg||!cfg.url||!cfg.publishableKey)return stop('supabase-config.js est absent ou incomplet (window.SUPABASE_CONFIG, url, publishableKey).');
-  db=window.supabase.createClient(cfg.url,cfg.publishableKey);
+  const url=String(cfg.url).trim().replace(/\/+$/,'');
+  if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/i.test(url))return stop('URL Supabase incorrecte dans supabase-config.js : '+url+' (attendu : https://<projet>.supabase.co)');
+  db=window.supabase.createClient(url,cfg.publishableKey,{global:{fetch:netFetch}});
   // Callback synchrone : appeler Supabase ici pourrait bloquer l’authentification
   db.auth.onAuthStateChange((ev,s)=>{if(ev!=='INITIAL_SESSION')setTimeout(()=>session(s),0)});
   try{const {data}=await run(db.auth.getSession());session(data.session)}
